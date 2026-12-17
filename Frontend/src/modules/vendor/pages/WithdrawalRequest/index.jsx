@@ -444,7 +444,7 @@ const WithdrawalRequest = () => {
           }}
         >
           {loading ? (
-            <LogoLoader fullScreen={false} size="w-6 h-6" />
+            <LogoLoader fullScreen={false} inline={true} size="w-6 h-6" />
           ) : (
             <>
               Confirm Payout
