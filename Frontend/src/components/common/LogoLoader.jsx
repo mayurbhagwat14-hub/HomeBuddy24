@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 const SHOW_DELAY_MS = 400;
 import { motion } from 'framer-motion';
 import { useBranding } from '../../context/BrandingContext';
-import StyledAppName from './StyledAppName';
+import { BRAND_NAME, resolveLogoUrl } from '../../config/brand';
 
 /**
  * LogoLoader Component
@@ -15,7 +15,7 @@ import StyledAppName from './StyledAppName';
  *                            If false, uses transparent background (doesn't hide BottomNav).
  * @param {string} size - Size classes for the logo
  */
-const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size = "w-20 h-20" }) => {
+const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size = "w-28 h-28" }) => {
   // For route transitions (default), use a non-blocking loader
   // For initial app load, use fullScreen with overlay
   // For inline loading (e.g. buttons), use inline
@@ -28,13 +28,9 @@ const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size 
       : "flex items-center justify-center w-full min-h-[60vh] pb-20"; // Leave space for bottom nav
 
   const { branding } = useBranding();
-  const appName = branding?.appName || "HomeBuddy24";
-  const logoSrc = branding?.appLogo || "/HomeBuddy24-logo.png";
-  
-  const finalLogoSrc = logoSrc.startsWith('http') || logoSrc.startsWith('/') 
-    ? logoSrc 
-    : `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000'}/${logoSrc}`;
-  
+  const appName = branding?.appName || BRAND_NAME;
+  const finalLogoSrc = resolveLogoUrl(branding?.appLogo);
+
   // Inline loaders (inside buttons) show immediately; page loaders wait SHOW_DELAY_MS
   const [visible, setVisible] = useState(inline);
   useEffect(() => {
@@ -72,21 +68,21 @@ const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size 
         }}
         className={`relative ${size} flex items-center justify-center`}
       >
-        <div className="flex items-center gap-2 h-full">
-          <div className="relative h-full aspect-square overflow-hidden shrink-0 flex items-center justify-center">
-            <img 
-              src={finalLogoSrc} 
-              alt="Icon" 
-              className={logoSrc === "/HomeBuddy24-logo.png" 
-                ? "absolute top-0 left-0 h-full w-auto max-w-none object-left" 
-                : "h-full w-full object-contain"}
-            />
-          </div>
-          <StyledAppName className="font-extrabold tracking-tight whitespace-nowrap text-4xl" style={{ marginLeft: '-8px' }} />
-        </div>
+        {/* The K2 Pure logo already contains the brand name */}
+        <img
+          src={finalLogoSrc}
+          alt={`${appName} logo`}
+          className="h-full w-full object-contain"
+          onError={(e) => {
+            if (!e.currentTarget.dataset.fallback) {
+              e.currentTarget.dataset.fallback = '1';
+              e.currentTarget.src = resolveLogoUrl();
+            }
+          }}
+        />
         {/* Subtle ripple effect */}
         <motion.div
-          className="absolute inset-0 rounded-full border-2 border-teal-200"
+          className="absolute inset-0 rounded-full border-2 border-blue-200"
           animate={{
             scale: [1, 1.4],
             opacity: [0.6, 0]

@@ -34,7 +34,7 @@ import NotificationBell from '../../components/common/NotificationBell';
 const Account = () => {
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
   const [userProfile, setUserProfile] = useState({
     name: 'Verified Customer',
     phone: '',

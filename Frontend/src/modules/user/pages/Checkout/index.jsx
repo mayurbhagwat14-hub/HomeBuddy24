@@ -33,7 +33,7 @@ const Checkout = () => {
   const plan = location.state?.plan || null;
   const { fetchCart: fetchCartGlobal, clearCart: clearCartGlobal, removeCategoryItems: removeCategoryGlobal } = useCart();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
 
   const [cartItems, setCartItems] = useState([]);
   const [showAddressModal, setShowAddressModal] = useState(false);

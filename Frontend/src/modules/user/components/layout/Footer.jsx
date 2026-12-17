@@ -10,7 +10,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [settings, setSettings] = useState(null);
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
   const defaultEmail = `support@${appName.toLowerCase().replace(/\s+/g, '')}.com`;
 
   useEffect(() => {

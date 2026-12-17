@@ -10,7 +10,7 @@ import { useBranding } from '../../../../context/BrandingContext';
 const Rewards = () => {
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appDomain = (branding?.appName || 'HomeBuddy24').toLowerCase().replace(/\s+/g, '') + '.com';
+  const appDomain = (branding?.appName || 'K2 Pure').toLowerCase().replace(/\s+/g, '') + '.com';
   const handleCopyLink = () => {
     // Copy referral link to clipboard
     const referralLink = `https://${appDomain}/refer/your-link`;

@@ -5,8 +5,8 @@
  */
 
 // Import Firebase scripts
-importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/12.7.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/12.7.0/firebase-messaging-compat.js');
 
 // Firebase configuration - Production values
 const firebaseConfig = {
@@ -58,9 +58,11 @@ messaging.onBackgroundMessage((payload) => {
   notificationTitle = notificationTitle || 'App Notification';
   notificationBody = notificationBody || 'You have a new update.';
 
-  let icon = data.icon || notification.icon || '/HomeBuddy24-logo.png';
-  let badge = '/HomeBuddy24-logo.png';
-  let tag = data.bookingId || `notification-${Date.now()}`;
+  let icon = data.icon || notification.icon || '/k2pure-logo.png';
+  let badge = '/k2pure-badge.png';
+  // Backend sends the same tag in webpush.notification.tag, so this replaces the
+  // SDK-displayed copy instead of creating a duplicate notification
+  let tag = data.tag || data.bookingId || `notification-${Date.now()}`;
   let requireInteraction = false;
   let vibrate = [200, 100, 200];
   let actions = [];

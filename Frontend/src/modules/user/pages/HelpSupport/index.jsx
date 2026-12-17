@@ -12,7 +12,7 @@ import { useBranding } from '../../../../context/BrandingContext';
 const HelpSupport = () => {
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showContactForm, setShowContactForm] = useState(false);

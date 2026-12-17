@@ -9,7 +9,9 @@ const axios = require('axios');
 const sendSMS = async (phone, message) => {
   try {
     // Check for Test Mode
-    if (process.env.USE_DEFAULT_OTP === 'true') {
+    // Test / store-review numbers never get a real SMS (their OTP is always 123456)
+    const { isTestPhone } = require('../utils/redisOtp.util');
+    if (process.env.USE_DEFAULT_OTP === 'true' || isTestPhone(phone)) {
       console.log(`[SMS MOCK] To: ${phone}, Msg: ${message}`);
       return { success: true, data: 'Mock Success' };
     }

@@ -113,7 +113,7 @@ const ProductDetail = () => {
           </button>
 
           <img 
-            src={product.images?.[0] || 'https://via.placeholder.com/600'} 
+            src={product.images?.[0] || '/image-placeholder.svg'} 
             alt={product.name}
             className="w-full h-full object-cover"
           />

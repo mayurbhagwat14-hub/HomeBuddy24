@@ -142,7 +142,7 @@ const Store = () => {
                 >
                   <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-gray-50 mb-3 group">
                     <img 
-                      src={product.images?.[0] || 'https://via.placeholder.com/300?text=No+Image'} 
+                      src={product.images?.[0] || '/image-placeholder.svg'} 
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />

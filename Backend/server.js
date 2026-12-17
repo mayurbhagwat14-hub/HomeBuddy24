@@ -67,7 +67,7 @@ app.use('/api', rateLimiter);
 app.get('/health', (req, res) => {
   res.json({
     success: true,
-    message: 'Homebuddy API is running',
+    message: 'K2 Pure API is running',
     timestamp: new Date().toISOString()
   });
 });

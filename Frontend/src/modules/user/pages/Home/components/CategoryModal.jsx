@@ -114,7 +114,7 @@ const CategoryModal = React.memo(({ isOpen, onClose, category, location, cartCou
         categoryId: category?.id,
         title: service.title,
         description: service.description || '',
-        icon: toAssetUrl(service.icon || ''),
+        icon: toAssetUrl(service.icon || service.brandIcon || selectedBrand?.iconUrl || selectedBrand?.icon || ''),
         category: category?.title,
         categoryTitle: category?.title || '', // Explicit field
         categoryIcon: toAssetUrl(category?.homeIconUrl || category?.iconUrl || ''), // Explicit field
@@ -136,7 +136,7 @@ const CategoryModal = React.memo(({ isOpen, onClose, category, location, cartCou
           originalPrice: service.discountPrice ? service.basePrice : null,
           duration: service.duration || '',
           description: service.description || '',
-          imageUrl: toAssetUrl(service.icon || ''),
+          imageUrl: toAssetUrl(service.icon || service.brandIcon || selectedBrand?.iconUrl || selectedBrand?.icon || ''),
           features: service.features || []
         }
       };

@@ -112,7 +112,7 @@ const StoreOrderDetail = () => {
             <div className="flex gap-4">
               <div className="w-20 h-20 bg-gray-50 rounded-2xl overflow-hidden">
                 <img 
-                  src={order.productSnapshot?.image || 'https://via.placeholder.com/150'} 
+                  src={order.productSnapshot?.image || '/image-placeholder.svg'} 
                   alt=""
                   className="w-full h-full object-cover"
                 />

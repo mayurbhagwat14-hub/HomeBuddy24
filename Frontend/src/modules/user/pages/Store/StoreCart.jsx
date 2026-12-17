@@ -67,7 +67,7 @@ const StoreCart = () => {
                 <div key={item._id} className="bg-white p-4 rounded-3xl shadow-sm border border-gray-100 flex gap-4">
                   <div className="w-24 h-24 bg-gray-50 rounded-2xl overflow-hidden flex-shrink-0">
                     <img 
-                      src={item.image || 'https://via.placeholder.com/150'} 
+                      src={item.image || '/image-placeholder.svg'} 
                       alt={item.name}
                       className="w-full h-full object-cover"
                     />

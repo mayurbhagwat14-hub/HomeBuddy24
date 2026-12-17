@@ -18,6 +18,16 @@ const MAX_TOKENS = 10; // Maximum tokens per platform
  * @desc    Save FCM token for user
  * @access  Private
  */
+/**
+ * @route   POST /mobile/save
+ * @desc    Flutter app alias: same as /save with platform = 'mobile'
+ */
+router.post('/mobile/save', (req, res, next) => {
+  req.body = { ...(req.body || {}), platform: 'mobile' };
+  req.url = '/save';
+  next();
+});
+
 router.post('/save', authenticate, async (req, res) => {
   try {
     const { token, platform = 'web' } = req.body;
@@ -183,8 +193,8 @@ router.post('/test', authenticate, async (req, res) => {
 
     const response = await sendPushNotification(uniqueTokens, {
       title: '🔔 Test Notification',
-      body: 'This is a test notification from HomeBuddy24!',
-      icon: '/HomeBuddy24-logo.png',
+      body: 'This is a test notification from K2 Pure!',
+      icon: '/k2pure-logo.png',
       data: {
         type: 'test',
         link: '/'

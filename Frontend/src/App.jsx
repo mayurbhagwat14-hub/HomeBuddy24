@@ -31,7 +31,7 @@ function App() {
 
       const data = payload?.data || {};
       const notification = payload?.notification || {};
-      const title = notification.title || data.title || 'HomeBuddy24';
+      const title = notification.title || data.title || 'K2 Pure';
       const body = notification.body || data.body || '';
       const type = data.type || data.notificationType || '';
 
@@ -43,8 +43,8 @@ function App() {
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
           const notifOptions = {
             body: body || 'Push notifications are working!',
-            icon: '/HomeBuddy24-logo.png',
-            badge: '/HomeBuddy24-logo.png',
+            icon: '/k2pure-logo.png',
+            badge: '/k2pure-logo.png',
             tag: `test-push-${Date.now()}`,
             data
           };

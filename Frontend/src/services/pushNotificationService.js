@@ -117,6 +117,13 @@ async function getNativeBridgeFCMToken() {
 }
 
 /**
+ * Read the login token from sessionStorage or localStorage (same order as services/api.js)
+ */
+function getAuthToken(key) {
+  return sessionStorage.getItem(key) || localStorage.getItem(key);
+}
+
+/**
  * Get auth token key and FCM route prefix for userType
  */
 function getFCMConfigForUserType(userType = 'user') {
@@ -164,7 +171,7 @@ async function registerFCMToken(userType = 'user', forceUpdate = false) {
     }
 
     const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
-    const authToken = localStorage.getItem(authTokenKey);
+    const authToken = getAuthToken(authTokenKey);
     if (!authToken) {
       return null;
     }
@@ -204,7 +211,7 @@ async function removeFCMToken(userType = 'user') {
     const storageKey = `fcm_token_${userType}_${platform}`;
     const tokenToRemove = localStorage.getItem(storageKey);
     const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
-    const authToken = localStorage.getItem(authTokenKey);
+    const authToken = getAuthToken(authTokenKey);
 
     if (authToken) {
       const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
@@ -265,7 +272,7 @@ function setupForegroundNotificationHandler(handler) {
     // Use notification fields first, then data fields as fallback (for data-only messages)
     const title = notification.title || data.title || 'New Notification';
     const body = notification.body || data.body || '';
-    const icon = notification.icon || data.icon || '/HomeBuddy24-header-logo.png';
+    const icon = notification.icon || data.icon || '/k2pure-logo.png';
     const type = data.type || data.notificationType || 'default';
 
     // Call custom handler (e.g. for toast)
@@ -306,7 +313,7 @@ async function initializePushNotifications() {
 async function sendTestPushNotification(userType = 'user') {
   const platform = getPlatformType();
   const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
-  const authToken = localStorage.getItem(authTokenKey);
+  const authToken = getAuthToken(authTokenKey);
 
   if (!authToken) {
     throw new Error('Please log in to test push notifications.');

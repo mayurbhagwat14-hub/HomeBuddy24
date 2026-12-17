@@ -91,7 +91,7 @@ const StoreProducts = () => {
             <div key={product._id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
               <div className="w-full md:w-32 h-32 bg-gray-100 rounded-xl overflow-hidden shrink-0">
                 <img 
-                  src={product.images?.[0] || 'https://via.placeholder.com/150'} 
+                  src={product.images?.[0] || '/image-placeholder.svg'} 
                   alt=""
                   className="w-full h-full object-cover"
                 />

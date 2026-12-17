@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Image not available">
+  <rect width="200" height="200" rx="24" fill="#EEF3FB"/>
+  <path d="M40 132 L82 82 L98 98 L118 70 L160 132 Z" fill="#C7D7F2"/>
+  <path d="M118 70 L128 84 L120 82 L112 90 Z" fill="#FFFFFF" opacity="0.9"/>
+  <circle cx="64" cy="66" r="10" fill="#C7D7F2"/>
+</svg>

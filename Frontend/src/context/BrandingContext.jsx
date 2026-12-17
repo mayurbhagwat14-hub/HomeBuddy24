@@ -7,7 +7,7 @@ export const useBranding = () => useContext(BrandingContext);
 
 export const BrandingProvider = ({ children }) => {
   const [branding, setBranding] = useState({
-    appName: 'HomeBuddy24',
+    appName: 'K2 Pure',
     appLogo: '',
     favicon: '',
     loginLogo: '',

@@ -130,7 +130,7 @@ const StoreOrders = () => {
                 <div className="flex items-center gap-3 pt-3 border-t border-gray-50">
                   <div className="w-12 h-12 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
                     <img 
-                      src={order.productSnapshot.image || 'https://via.placeholder.com/150'} 
+                      src={order.productSnapshot.image || '/image-placeholder.svg'} 
                       alt=""
                       className="w-full h-full object-cover"
                     />

@@ -25,7 +25,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
 
   // Timer countdown effect
   useEffect(() => {

@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const brandingSettingSchema = new mongoose.Schema({
   appName: {
     type: String,
-    default: 'HomeBuddy24'
+    default: 'K2 Pure'
   },
   appLogo: {
     type: String,

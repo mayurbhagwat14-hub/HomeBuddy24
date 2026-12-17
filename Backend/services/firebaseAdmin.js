@@ -26,6 +26,27 @@ try {
   console.error('❌ Failed to load Firebase credentials:', error.message);
 }
 
+/**
+ * Public frontend origin used for notification links/icons.
+ * Uses the first https URL in FRONTEND_URL (comma-separated allowed).
+ */
+function getFrontendOrigin() {
+  const list = String(process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return list.find((u) => u.startsWith('https://')) || null;
+}
+
+/** "/user/x" -> "https://site/user/x"; returns null if no https origin is known */
+function toAbsoluteLink(link) {
+  if (!link) return null;
+  if (/^https:\/\//i.test(link)) return link;
+  const origin = getFrontendOrigin();
+  if (!origin) return null;
+  return `${origin}${link.startsWith('/') ? '' : '/'}${link}`;
+}
+
 // Initialize only if not already initialized
 if (!admin.apps.length && serviceAccount) {
   admin.initializeApp({
@@ -83,6 +104,18 @@ async function sendPushNotification(tokens, payload) {
       });
     }
 
+    // FCM web push needs an absolute HTTPS link; turn "/user/..." into "https://site/user/..."
+    const relLink = String(payload.data?.link || payload.link || '/');
+    const webLink = toAbsoluteLink(relLink);
+    stringData.link = relLink;
+
+    // Same tag for SDK-displayed and service-worker-displayed notification -> no duplicates
+    const tag = String(
+      payload.data?.tag ||
+      (payload.data?.bookingId ? `${payload.data?.type || 'booking'}-${payload.data.bookingId}` : `hb-${Date.now()}`)
+    );
+    stringData.tag = tag;
+
     const message = {
       data: stringData,
       tokens: uniqueTokens,
@@ -112,9 +145,7 @@ async function sendPushNotification(tokens, payload) {
           Urgency: 'high',
           TTL: '86400' // 24 hours
         },
-        fcmOptions: {
-          link: payload.data?.link || '/'
-        }
+        ...(webLink ? { fcmOptions: { link: webLink } } : {})
       },
       priority: payload.highPriority !== false ? 'high' : 'normal'
     };
@@ -143,8 +174,10 @@ async function sendPushNotification(tokens, payload) {
     message.webpush.notification = {
       title: message.notification.title,
       body: message.notification.body,
-      icon: payload.icon || '/HomeBuddy24-logo.png',
-      badge: '/HomeBuddy24-logo.png',
+      icon: toAbsoluteLink(payload.icon || '/k2pure-logo.png') || '/k2pure-logo.png',
+      badge: toAbsoluteLink('/k2pure-badge.png') || '/k2pure-badge.png',
+      tag,
+      renotify: true,
     };
 
     /*

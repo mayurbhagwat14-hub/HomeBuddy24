@@ -3,7 +3,7 @@ const BrandingAuditLog = require('../models/BrandingAuditLog');
 
 // Default branding values
 const DEFAULT_BRANDING = {
-  appName: 'HomeBuddy24',
+  appName: 'K2 Pure',
   appLogo: '',
   favicon: '',
   loginLogo: '',

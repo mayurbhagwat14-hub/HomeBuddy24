@@ -11,7 +11,7 @@ const PlanDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
   const [plan, setPlan] = useState(null);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);

@@ -1,18 +1,20 @@
 import React from 'react';
-import { useBranding } from '../../context/BrandingContext';
+import { BRAND_NAME, BRAND_COLORS } from '../../config/brand';
 
+/**
+ * Brand wordmark: "K2" in navy, "Pure" in blue (matches the K2 Pure logo).
+ * On dark backgrounds the whole name is white with a light-blue "Pure".
+ */
 export const StyledAppName = ({ className = "", style = {}, darkTheme = false }) => {
-  const { branding } = useBranding();
-  const appName = "HomeBuddy24";
+  const [first, ...rest] = BRAND_NAME.split(' ');
+  const second = rest.join(' ');
 
   return (
     <span className={className} style={style}>
-      {(appName.match(/(\D+)|(\d+)/g) || [appName]).map((part, index) => {
-        if (/^\d+$/.test(part)) {
-          return <span key={index} style={{ color: darkTheme ? '#FCD34D' : '#00a6a6' }}>{part}</span>;
-        }
-        return <span key={index} style={{ color: darkTheme ? '#FFFFFF' : '#00a6a6' }}>{part}</span>;
-      })}
+      <span style={{ color: darkTheme ? '#FFFFFF' : BRAND_COLORS.navy }}>{first}</span>
+      {second && (
+        <span style={{ color: darkTheme ? '#93C5FD' : BRAND_COLORS.blue }}>{` ${second}`}</span>
+      )}
     </span>
   );
 };

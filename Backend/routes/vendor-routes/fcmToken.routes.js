@@ -18,6 +18,16 @@ const MAX_TOKENS = 10; // Maximum tokens per platform
  * @desc    Save FCM token for vendor
  * @access  Private (Vendor)
  */
+/**
+ * @route   POST /mobile/save
+ * @desc    Flutter app alias: same as /save with platform = 'mobile'
+ */
+router.post('/mobile/save', (req, res, next) => {
+  req.body = { ...(req.body || {}), platform: 'mobile' };
+  req.url = '/save';
+  next();
+});
+
 router.post('/save', authenticate, async (req, res) => {
   try {
     const { token, platform = 'web' } = req.body;

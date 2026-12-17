@@ -165,7 +165,7 @@ const BrandingSettings = () => {
         <form onSubmit={handleSaveText} className="space-y-5">
           <div>
             <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Application Name</label>
-            <input type="text" name="appName" value={branding.appName} onChange={handleTextChange} placeholder="e.g. HomeBuddy24"
+            <input type="text" name="appName" value={branding.appName} onChange={handleTextChange} placeholder="e.g. K2 Pure"
               className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg outline-none focus:border-blue-500 transition-all" required />
             <p className="text-[10px] text-gray-400 mt-1">This name will be used across the application, emails, and PDFs.</p>
           </div>

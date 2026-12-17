@@ -7,7 +7,7 @@ import { useBranding } from '../../../../context/BrandingContext';
 const AboutAppzeto = () => {
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
 
   const features = [
     {

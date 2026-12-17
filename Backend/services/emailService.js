@@ -76,14 +76,14 @@ const emailWrapper = (content, title, preheader = '') => `
     <div class="main">
       <div class="header">
         <div class="logo-circle">H</div>
-        <h1>HomeBuddy24</h1>
+        <h1>K2 Pure</h1>
       </div>
       <div class="content">
         ${content}
       </div>
       <div class="footer">
         <p>Premium Home Services • Delivered with Care</p>
-        <p>&copy; ${new Date().getFullYear()} HomeBuddy24 India. All rights reserved.</p>
+        <p>&copy; ${new Date().getFullYear()} K2 Pure. All rights reserved.</p>
         <div class="social-links">
           <a href="#">Help Center</a>
           <a href="#">Privacy Policy</a>
@@ -125,7 +125,7 @@ const sendOTPEmail = async (email, otp, purpose = 'verification') => {
       <div style="text-align: center;">
         <div class="badge badge-primary">Security</div>
         <h2>Verify your identity</h2>
-        <p>Your one-time password (OTP) for HomeBuddy24 is ready. Use this code to complete your ${purpose.replace('_', ' ')}.</p>
+        <p>Your one-time password (OTP) for K2 Pure is ready. Use this code to complete your ${purpose.replace('_', ' ')}.</p>
         
         <div style="background: ${COLORS.bg}; border-radius: 20px; padding: 40px; margin: 40px 0; border: 2px dashed ${COLORS.primary};">
           <div style="font-size: 48px; font-weight: 900; letter-spacing: 12px; color: ${COLORS.primary}; margin-bottom: 8px;">${otp}</div>
@@ -137,9 +137,9 @@ const sendOTPEmail = async (email, otp, purpose = 'verification') => {
     `;
 
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+      from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
       to: email,
-      subject: `${subjectPrefix} - HomeBuddy24`,
+      subject: `${subjectPrefix} - K2 Pure`,
       html: emailWrapper(content, subjectPrefix, `Your verification code is ${otp}`)
     });
     return { success: true };
@@ -161,7 +161,7 @@ const sendWelcomeEmail = async (email, name) => {
       <div style="text-align: center;">
         <div class="badge badge-success">Welcome</div>
         <h2>Hello ${name}! 👋</h2>
-        <p>Welcome to the HomeBuddy24 family. We're excited to help you take care of your home with our premium services.</p>
+        <p>Welcome to the K2 Pure family. We're excited to help you take care of your home with our premium services.</p>
         
         <div style="display: flex; justify-content: space-around; margin: 40px 0; flex-wrap: wrap;">
           <div style="width: 140px; margin: 10px;">
@@ -185,9 +185,9 @@ const sendWelcomeEmail = async (email, name) => {
     `;
 
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+      from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
       to: email,
-      subject: 'Welcome to HomeBuddy24!',
+      subject: 'Welcome to K2 Pure!',
       html: emailWrapper(content, 'Welcome', 'Welcome to the future of home services')
     });
     return { success: true };
@@ -214,20 +214,20 @@ const sendBookingEmails = async (booking, user, vendor, service) => {
       let badgeClass = 'badge-success';
       let heading = 'Booking Scheduled';
       let description = `Great news! Your booking for <strong>${service.title || service.name}</strong> has been confirmed. A professional will be at your door as per the schedule below.`;
-      let subject = `Booking Confirmed #${bookingId} - HomeBuddy24`;
+      let subject = `Booking Confirmed #${bookingId} - K2 Pure`;
 
       if (isSearching) {
         badgeText = 'Searching';
         badgeClass = 'badge-primary';
         heading = 'Booking Request Placed';
         description = `Your booking request for <strong>${service.title || service.name}</strong> has been received. We are currently matching you with the best professional nearby. We will notify you as soon as they accept!`;
-        subject = `Booking Placed #${bookingId} - HomeBuddy24`;
+        subject = `Booking Placed #${bookingId} - K2 Pure`;
       } else if (isFailed) {
         badgeText = 'Failed';
         badgeClass = 'badge-error';
         heading = 'No Professionals Available';
         description = `We're sorry, but we couldn't find any available professionals for your <strong>${service.title || service.name}</strong> request at this time. Please try again later or choose a different time slot.`;
-        subject = `Booking Failed #${bookingId} - HomeBuddy24`;
+        subject = `Booking Failed #${bookingId} - K2 Pure`;
       }
       
       const content = `
@@ -258,7 +258,7 @@ const sendBookingEmails = async (booking, user, vendor, service) => {
       if (isFailed) subTitle = 'Booking could not be confirmed';
 
       await transporter.sendMail({
-        from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+        from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
         to: user.email,
         subject: subject,
         html: emailWrapper(content, badgeText, subTitle)
@@ -286,9 +286,9 @@ const sendBookingEmails = async (booking, user, vendor, service) => {
       `;
 
       await transporter.sendMail({
-        from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+        from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
         to: vendor.email,
-        subject: `New Job Assigned #${bookingId} - HomeBuddy24`,
+        subject: `New Job Assigned #${bookingId} - K2 Pure`,
         html: emailWrapper(vContent, 'New Job', 'Action Required: New job assigned')
       });
     }
@@ -310,7 +310,7 @@ const sendBookingCompletionEmails = async (booking) => {
         <div style="text-align: center; margin-bottom: 32px;">
           <div style="font-size: 48px; margin-bottom: 16px;">⭐</div>
           <h2>Service Completed</h2>
-          <p>Thank you for choosing HomeBuddy24. We hope the service for <strong>${booking.serviceId?.title || 'Home Service'}</strong> was to your satisfaction.</p>
+          <p>Thank you for choosing K2 Pure. We hope the service for <strong>${booking.serviceId?.title || 'Home Service'}</strong> was to your satisfaction.</p>
         </div>
 
         <div class="card" style="background-color: white;">
@@ -337,9 +337,9 @@ const sendBookingCompletionEmails = async (booking) => {
       `;
 
       await transporter.sendMail({
-        from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+        from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
         to: user.email,
-        subject: `Service Invoice #${bookingId} - HomeBuddy24`,
+        subject: `Service Invoice #${bookingId} - K2 Pure`,
         html: emailWrapper(content, 'Invoice', 'Your service is complete. Here is the receipt.')
       });
     }
@@ -372,9 +372,9 @@ const sendWithdrawalApprovedEmail = async (vendor, amount, transactionId) => {
     `;
 
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+      from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
       to: vendor.email,
-      subject: 'Withdrawal Success - HomeBuddy24',
+      subject: 'Withdrawal Success - K2 Pure',
       html: emailWrapper(content, 'Withdrawal', 'Your funds are on the way')
     });
   } catch (error) { console.error(error); }
@@ -405,9 +405,9 @@ const sendDuesPaymentApprovedEmail = async (vendor, amount, balanceAfter) => {
     `;
 
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'HomeBuddy24 <noreply@homebuddy24.com>',
+      from: process.env.EMAIL_FROM || 'K2 Pure <noreply@k2pure.in>',
       to: vendor.email,
-      subject: 'Dues Payment Verified - HomeBuddy24',
+      subject: 'Dues Payment Verified - K2 Pure',
       html: emailWrapper(content, 'Verified', 'We have received your payment')
     });
   } catch (error) { console.error(error); }

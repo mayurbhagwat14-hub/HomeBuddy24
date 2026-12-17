@@ -21,7 +21,7 @@ const WorkerSignup = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
   const [step, setStep] = useState('details'); // 'details' or 'otp'
   const [formData, setFormData] = useState({
     name: '',

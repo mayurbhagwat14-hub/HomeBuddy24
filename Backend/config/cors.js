@@ -6,7 +6,9 @@ const staticOrigins = [
   'https://www.homebuddy.in',
   'https://homebuddy.in',
   'https://api.homebuddy.in',
-  'https://home-buddy24-omega.vercel.app'
+  'https://home-buddy24-omega.vercel.app',
+  'https://k2pure.in',
+  'https://www.k2pure.in'
 ];
 
 // FRONTEND_URL / CORS_ORIGINS may hold comma-separated origins
@@ -23,7 +25,8 @@ const allowedPatterns = [
   /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/,
   /^https?:\/\/(192\.168|10)\.\d{1,3}\.\d{1,3}(\.\d{1,3})?(:\d+)?$/,
   /^https?:\/\/172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}(:\d+)?$/,
-  // Any subdomain of homebuddy.in
+  // Any subdomain of homebuddy.in / k2pure.in
+  /^https:\/\/([a-z0-9-]+\.)*k2pure\.in$/,
   /^https:\/\/([a-z0-9-]+\.)*homebuddy\.in$/,
   // Vercel deployments / previews
   /^https:\/\/[a-z0-9-]+\.vercel\.app$/,

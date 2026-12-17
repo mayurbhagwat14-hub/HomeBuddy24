@@ -13,7 +13,7 @@ import { useBranding } from '../../../../context/BrandingContext';
 const Profile = () => {
   const navigate = useNavigate();
   const { branding } = useBranding();
-  const appName = branding?.appName || 'HomeBuddy24';
+  const appName = branding?.appName || 'K2 Pure';
 
   // Helper function to convert hex to rgba
   const hexToRgba = (hex, alpha) => {

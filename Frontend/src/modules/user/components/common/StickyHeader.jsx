@@ -10,7 +10,7 @@ const StickyHeader = React.memo(({
   isVisible = false
 }) => {
   const { branding } = useBranding();
-  const displayTitle = title || branding?.appName || 'HomeBuddy24';
+  const displayTitle = title || branding?.appName || 'K2 Pure';
 
   if (!isVisible) {
     return null;

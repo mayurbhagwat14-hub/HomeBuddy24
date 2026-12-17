@@ -193,7 +193,7 @@ const StoreOrders = () => {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <img src={order.productSnapshot?.image || 'https://via.placeholder.com/40'} alt="" className="w-10 h-10 rounded-lg object-cover" />
+                        <img src={order.productSnapshot?.image || '/image-placeholder.svg'} alt="" className="w-10 h-10 rounded-lg object-cover" />
                         <div>
                           <p className="text-sm font-medium text-gray-900 line-clamp-1">{order.productSnapshot?.name}</p>
                           <p className="text-xs text-gray-500">Qty: {order.quantity}</p>

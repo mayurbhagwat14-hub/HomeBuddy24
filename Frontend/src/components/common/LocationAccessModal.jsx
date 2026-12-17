@@ -31,13 +31,13 @@ const LocationAccessModal = ({
     if (locationDisabled) {
       return {
         title: "LOCATION IS OFF",
-        subtitle: "Please turn on your GPS to continue using HomeBuddy24 features.",
+        subtitle: "Please turn on your GPS to continue using K2 Pure features.",
         icon: FiSettings
       };
     }
     return {
       title: "ALLOW GPS LOCATION",
-      subtitle: "HomeBuddy24 needs your location to show available services and vendors near you.",
+      subtitle: "K2 Pure needs your location to show available services and vendors near you.",
       icon: FiNavigation
     };
   };
