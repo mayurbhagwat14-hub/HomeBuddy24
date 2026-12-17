@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+
+// The logo loader only appears if loading takes longer than this.
+// Fast navigations / data loads finish before it and show no splash at all.
+const SHOW_DELAY_MS = 400;
 import { motion } from 'framer-motion';
 import { useBranding } from '../../context/BrandingContext';
 import StyledAppName from './StyledAppName';
@@ -31,8 +35,21 @@ const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size 
     ? logoSrc 
     : `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000'}/${logoSrc}`;
   
+  // Inline loaders (inside buttons) show immediately; page loaders wait SHOW_DELAY_MS
+  const [visible, setVisible] = useState(inline);
+  useEffect(() => {
+    if (inline) return;
+    const t = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [inline]);
+
+  if (!visible) {
+    // Keep the layout space (no jump), but render nothing visible
+    return fullScreen ? null : <div className={containerClasses} aria-busy="true" />;
+  }
+
   return (
-    <div className={containerClasses}>
+    <div className={containerClasses} style={{ animation: 'fadeIn 200ms ease-out' }}>
       <motion.div
         initial={{ scale: 0.9, opacity: 0.7 }}
         animate={{
