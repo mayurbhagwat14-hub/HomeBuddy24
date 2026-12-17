@@ -308,7 +308,7 @@ const BookingDetails = () => {
 
           if (verifyResponse.success) {
             toast.success('Payment successful!');
-            window.location.reload();
+            loadBooking(); // refresh data in place (a full reload showed the splash screen)
           } else {
             toast.error('Payment verification failed');
           }

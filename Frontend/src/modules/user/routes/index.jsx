@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import PageTransition from '../components/common/PageTransition';
 import BottomNav from '../components/layout/BottomNav';
@@ -101,6 +101,22 @@ import LiveBookingCard from '../components/booking/LiveBookingCard';
 
 const UserRoutes = () => {
   const location = useLocation();
+
+  // Preload payment / checkout flow pages when the browser is idle,
+  // so tapping "Pay" opens them instantly instead of waiting for their chunk
+  useEffect(() => {
+    const preload = () => {
+      import('../pages/Cart');
+      import('../pages/Checkout');
+      import('../pages/BookingDetails');
+      import('../pages/BookingConfirmation');
+      import('../pages/Store/StoreCheckout');
+      import('../pages/Store/StoreOrderConfirmation');
+    };
+    const ric = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    const handle = ric(preload);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(handle) : clearTimeout(handle));
+  }, []);
 
   // Enable global notifications for user
   // Global notifications are now handled by SocketProvider at App level

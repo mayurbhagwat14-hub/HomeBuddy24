@@ -1,16 +1,22 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-// Import module routes
-import UserRoutes from '../modules/user/routes';
-import VendorRoutes from '../modules/vendor/routes';
-import WorkerRoutes from '../modules/worker/routes';
-import AdminRoutes from '../modules/admin/routes';
+// Each app section is its own chunk: a user never downloads admin/vendor/worker code
+const UserRoutes = lazy(() => import('../modules/user/routes'));
+const VendorRoutes = lazy(() => import('../modules/vendor/routes'));
+const WorkerRoutes = lazy(() => import('../modules/worker/routes'));
+const AdminRoutes = lazy(() => import('../modules/admin/routes'));
+const LandingPage = lazy(() => import('../modules/landing/pages/LandingPage'));
 
-import LandingPage from '../modules/landing/pages/LandingPage';
+const RouteFallback = () => (
+  <div className="flex min-h-screen items-center justify-center">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-teal-600" />
+  </div>
+);
 
 const AppRoutes = () => {
   return (
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* Landing Page */}
       <Route path="/Home" element={<LandingPage />} />
@@ -30,6 +36,7 @@ const AppRoutes = () => {
       {/* Admin Routes */}
       <Route path="/admin/*" element={<AdminRoutes />} />
     </Routes>
+    </Suspense>
   );
 };
 

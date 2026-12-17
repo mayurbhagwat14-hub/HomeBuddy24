@@ -1,4 +1,4 @@
-import React, { useEffect, useState, cloneElement } from 'react';
+import React, { useEffect, useState, cloneElement, startTransition } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
@@ -17,7 +17,8 @@ const PageTransition = ({ children }) => {
 
       // Quick fade out then swap content
       const timeout = setTimeout(() => {
-        setDisplayLocation(location);
+        // Transition keeps the current page visible while the next lazy page loads (no splash flash)
+        startTransition(() => setDisplayLocation(location));
         setIsTransitioning(false);
       }, 100); // Very quick transition (100ms)
 
