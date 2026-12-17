@@ -27,47 +27,11 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
 
-// CORS configuration
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'https://www.homebuddy.in',
-  'https://homebuddy.in',
-  'https://api.homebuddy.in',
-  'https://home-buddy24-omega.vercel.app'
-];
-
-if (process.env.FRONTEND_URL) {
-  // Support comma-separated URLs in .env
-  const envOrigins = process.env.FRONTEND_URL.split(',').map(url => url.trim());
-  envOrigins.forEach(origin => {
-    if (!allowedOrigins.includes(origin)) {
-      allowedOrigins.push(origin);
-    }
-  });
-}
-
-app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-
-    // Allow allowedOrigins or any Vercel preview URL for this project
-    if (allowedOrigins.indexOf(origin) !== -1 || origin.includes('.vercel.app')) {
-      callback(null, true);
-    } else {
-      console.log('BLOCKED CORS ORIGIN:', origin);
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-
-// CORS configuration finished above
-
-// CORS configuration finished above
+// CORS configuration (shared with Socket.io) - see config/cors.js
+const { corsOptions } = require('./config/cors');
+app.use(cors(corsOptions));
+// Answer every preflight immediately (before rate limiter / auth / routes)
+app.options(/.*/, cors(corsOptions));
 
 // Body parser middleware
 app.use(express.json({ limit: '50mb' }));
@@ -272,7 +236,16 @@ app.use((err, req, res, next) => {
 // Initialize Socket.io
 let server;
 if (process.env.VERCEL !== '1' && !process.env.VERCEL_ENV) {
-  const PORT = process.env.PORT || 5000;
+  let PORT = process.env.PORT || 5000;
+  
+  // Sanitize PORT in case it was accidentally set to a URL or invalid number
+  if (isNaN(parseInt(PORT, 10))) {
+    console.error(`[Warning] Invalid PORT environment variable: ${PORT}. Falling back to 5000.`);
+    PORT = 5000;
+  } else {
+    PORT = parseInt(PORT, 10);
+  }
+
   server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
   });

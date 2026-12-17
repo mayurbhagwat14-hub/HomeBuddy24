@@ -12,6 +12,8 @@ const rateLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  // Never rate-limit CORS preflight requests
+  skip: (req) => req.method === 'OPTIONS',
 });
 
 module.exports = rateLimiter;
