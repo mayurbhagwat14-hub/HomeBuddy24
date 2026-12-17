@@ -29,15 +29,40 @@ function App() {
       // Also dispatch generic one if needed
       window.dispatchEvent(new Event('appNotificationReceived'));
 
-      // REDUNDANT: We now have a rich SwipeableNotification in SocketContext.jsx 
-      // which handles all internal socket notifications (emitted by Backend along with Push).
-      // Showing a toast here results in "double alerts" for the user.
-      /*
-      toast(payload.notification?.body || 'New notification', {
-        icon: '🔔',
-        duration: 2000,
-      });
-      */
+      const data = payload?.data || {};
+      const notification = payload?.notification || {};
+      const title = notification.title || data.title || 'HomeBuddy24';
+      const body = notification.body || data.body || '';
+      const type = data.type || data.notificationType || '';
+
+      // Show toast + OS notification for test pushes (or when permission is granted)
+      if (type === 'test') {
+        if (body || title) {
+          toast(body || title, { icon: '🔔', duration: 3000 });
+        }
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          const notifOptions = {
+            body: body || 'Push notifications are working!',
+            icon: '/HomeBuddy24-logo.png',
+            badge: '/HomeBuddy24-logo.png',
+            tag: `test-push-${Date.now()}`,
+            data
+          };
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration().then((reg) => {
+              if (reg) {
+                reg.showNotification(title, notifOptions);
+              } else {
+                new Notification(title, notifOptions);
+              }
+            }).catch(() => {
+              new Notification(title, notifOptions);
+            });
+          } else {
+            new Notification(title, notifOptions);
+          }
+        }
+      }
     });
   }, []);
 

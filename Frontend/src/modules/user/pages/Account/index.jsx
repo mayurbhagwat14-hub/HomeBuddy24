@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { themeColors } from '../../../../theme';
 import { userAuthService } from '../../../../services/authService';
+import { sendTestPushNotification } from '../../../../services/pushNotificationService';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useBranding } from '../../../../context/BrandingContext';
 import { motion } from 'framer-motion';
@@ -44,6 +45,7 @@ const Account = () => {
     plans: null
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [isTestingNotification, setIsTestingNotification] = useState(false);
 
   // Fetch user profile from database
   useEffect(() => {
@@ -120,6 +122,24 @@ const Account = () => {
       return userProfile.phone.slice(-2);
     }
     return 'VC';
+  };
+
+  const handleTestNotification = async () => {
+    if (isTestingNotification) return;
+    setIsTestingNotification(true);
+    try {
+      const result = await sendTestPushNotification('user');
+      if (result?.successCount > 0) {
+        toast.success('🔔 Test notification sent! Check your notification tray.');
+      } else {
+        toast.success('Test notification triggered! Check your notification tray.');
+      }
+    } catch (error) {
+      console.error('Error sending test notification:', error);
+      toast.error(error?.message || 'Failed to send test notification. Make sure permissions are granted.');
+    } finally {
+      setIsTestingNotification(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -418,6 +438,29 @@ const Account = () => {
               </div>
               <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#008080] transition-colors duration-300 shadow-sm border border-gray-100/50 group-hover:border-transparent">
                 <FiChevronRight className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors duration-300" />
+              </div>
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.98 }}
+              onClick={handleTestNotification}
+              disabled={isTestingNotification}
+              className="w-full flex items-center justify-between p-4 bg-white/70 backdrop-blur-xl rounded-[20px] border border-white shadow-[0_8px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,128,128,0.1)] transition-all group mb-3 hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              <div className="flex items-center gap-4 text-left">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-gray-50 transition-colors group-hover:bg-[#008080]/10 text-[#008080]">
+                  <FiBell className="w-5 h-5" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-bold text-[15px] text-gray-800">Test Push Notification</span>
+                  <span className="text-[11px] text-gray-500">Send a test notification to verify push delivery</span>
+                </div>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-[#008080] transition-colors duration-300 shadow-sm border border-gray-100/50 group-hover:border-transparent shrink-0">
+                {isTestingNotification ? (
+                  <span className="w-4 h-4 rounded-full border-2 border-[#008080]/30 border-t-[#008080] group-hover:border-white/30 group-hover:border-t-white animate-spin" />
+                ) : (
+                  <FiChevronRight className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors duration-300" />
+                )}
               </div>
             </motion.button>
             <div className="h-6"></div>

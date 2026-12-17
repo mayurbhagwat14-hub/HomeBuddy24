@@ -156,43 +156,60 @@ router.delete('/remove-all', authenticate, async (req, res) => {
 
 /**
  * @route   POST /api/users/fcm-tokens/test
- * @desc    Send test notification to user (development only)
+ * @desc    Send test notification to user
  * @access  Private
  */
 router.post('/test', authenticate, async (req, res) => {
   try {
     const userId = req.user._id;
+    const platform = req.body?.platform === 'mobile' ? 'mobile' : req.body?.platform === 'web' ? 'web' : undefined;
     const user = await User.findById(userId);
 
     if (!user) {
-      return res.status(404).json({ success: false, error: 'User not found' });
+      return res.status(404).json({ success: false, message: 'User not found', error: 'User not found' });
     }
 
-    const tokens = [...(user.fcmTokens || []), ...(user.fcmTokenMobile || [])];
-    const uniqueTokens = [...new Set(tokens)];
+    const rawTokens = platform === 'mobile'
+      ? (user.fcmTokenMobile || [])
+      : platform === 'web'
+        ? (user.fcmTokens || [])
+        : [...(user.fcmTokens || []), ...(user.fcmTokenMobile || [])];
+    const uniqueTokens = [...new Set(rawTokens.filter(Boolean))];
 
     if (uniqueTokens.length === 0) {
-      return res.json({ success: false, error: 'No FCM tokens found for user' });
+      const msg = 'No registered device tokens found for this account. Please allow notifications or re-login.';
+      return res.status(400).json({ success: false, message: msg, error: msg });
     }
 
     const response = await sendPushNotification(uniqueTokens, {
       title: '🔔 Test Notification',
-      body: 'This is a test notification from Appzeto!',
+      body: 'This is a test notification from HomeBuddy24!',
+      icon: '/HomeBuddy24-logo.png',
       data: {
         type: 'test',
         link: '/'
       }
     });
 
+    if (!response || response.successCount === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Failed to deliver push notification to device',
+        error: 'Failed to deliver push notification to device',
+        data: response
+      });
+    }
+
     res.json({
       success: true,
-      message: 'Test notification sent',
+      message: 'Test notification sent successfully',
       successCount: response.successCount,
-      failureCount: response.failureCount
+      failureCount: response.failureCount,
+      data: response
     });
   } catch (error) {
     console.error('Error sending test notification:', error);
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({ success: false, message: error.message, error: error.message });
   }
 });
 

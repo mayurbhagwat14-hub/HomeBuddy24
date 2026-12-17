@@ -10,13 +10,13 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 
 // Firebase configuration - Production values
 const firebaseConfig = {
-  apiKey: 'AIzaSyB0p9BwQh6P4U6RpNI783Mf2yLV96ZFemo',
-  authDomain: 'homebuddy-notifications.firebaseapp.com',
-  projectId: 'homebuddy-notifications',
-  storageBucket: 'homebuddy-notifications.firebasestorage.app',
-  messagingSenderId: '330091938710',
-  appId: '1:330091938710:web:b58aa8c0830445b1fa53b7',
-  measurementId: 'G-E493PBZLED'
+  apiKey: 'AIzaSyDuKhyO7Xtf3yrVN_sYD_kCqptyc92YNzY',
+  authDomain: 'homebuddy-eba4b.firebaseapp.com',
+  projectId: 'homebuddy-eba4b',
+  storageBucket: 'homebuddy-eba4b.firebasestorage.app',
+  messagingSenderId: '788739337166',
+  appId: '1:788739337166:web:e6e3ace385db868500599f',
+  measurementId: 'G-SE93LTLE68'
 };
 
 // Initialize Firebase

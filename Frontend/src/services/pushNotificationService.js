@@ -94,6 +94,44 @@ async function getFCMToken() {
 }
 
 /**
+ * Get FCM token from Flutter WebView bridge when running inside native app shell
+ * @returns {Promise<string|null>}
+ */
+async function getNativeBridgeFCMToken() {
+  if (!isFlutterWebView()) return null;
+  const handlerNames = ['getFcmToken', 'getFCMToken', 'getPushToken', 'getFirebaseToken'];
+  for (const handlerName of handlerNames) {
+    try {
+      const raw = await window.flutter_inappwebview.callHandler(handlerName);
+      const candidate = typeof raw === 'string'
+        ? raw.trim()
+        : (raw?.token || raw?.fcmToken || raw?.data || '').toString().trim();
+      if (candidate.length >= 20) {
+        return candidate;
+      }
+    } catch {
+      // Try next handler
+    }
+  }
+  return null;
+}
+
+/**
+ * Get auth token key and FCM route prefix for userType
+ */
+function getFCMConfigForUserType(userType = 'user') {
+  switch (userType) {
+    case 'vendor':
+      return { prefix: '/vendors/fcm-tokens', authTokenKey: 'vendorAccessToken' };
+    case 'worker':
+      return { prefix: '/workers/fcm-tokens', authTokenKey: 'workerAccessToken' };
+    case 'user':
+    default:
+      return { prefix: '/users/fcm-tokens', authTokenKey: 'accessToken' };
+  }
+}
+
+/**
  * Register FCM token with backend
  * @param {string} userType - 'user', 'vendor', or 'worker'
  * @param {boolean} forceUpdate - Force token update
@@ -101,91 +139,56 @@ async function getFCMToken() {
  */
 async function registerFCMToken(userType = 'user', forceUpdate = false) {
   try {
-    // console.log(`[FCM] Starting registration for ${userType}, forceUpdate: ${forceUpdate}`);
-
-    // Check if already registered
-    const storageKey = `fcm_token_${userType}_web`;
+    const platform = getPlatformType();
+    const storageKey = `fcm_token_${userType}_${platform}`;
     const savedToken = localStorage.getItem(storageKey);
     if (savedToken && !forceUpdate) {
-      // console.log('[FCM] Token already registered in localStorage');
       return savedToken;
     }
 
-    // Request permission
-    // console.log('[FCM] Requesting notification permission...');
-    const hasPermission = await requestNotificationPermission();
-    if (!hasPermission) {
-      // console.log('[FCM] ❌ Notification permission not granted, skipping FCM registration');
-      return null;
+    let token = null;
+    if (platform === 'mobile') {
+      token = await getNativeBridgeFCMToken();
     }
 
-    // Get token
-    // console.log('[FCM] Getting FCM token from Firebase...');
-    const token = await getFCMToken();
     if (!token) {
-      // console.log('[FCM] ❌ Failed to get FCM token from Firebase');
+      const hasPermission = await requestNotificationPermission();
+      if (!hasPermission) {
+        return null;
+      }
+      token = await getFCMToken();
+    }
+
+    if (!token) {
       return null;
     }
-    // console.log('[FCM] ✅ Got FCM token:', token.substring(0, 30) + '...');
 
-    // Determine API endpoint based on user type
-    let endpoint;
-    let authTokenKey;
-    switch (userType) {
-      case 'vendor':
-        endpoint = '/vendors/fcm-tokens/save';
-        authTokenKey = 'vendorAccessToken';
-        break;
-      case 'worker':
-        endpoint = '/workers/fcm-tokens/save';
-        authTokenKey = 'workerAccessToken';
-        break;
-      case 'user':
-        endpoint = '/users/fcm-tokens/save';
-        authTokenKey = 'accessToken';
-        break;
-      default:
-        // console.warn(`[FCM] Unknown userType: ${userType}, defaulting to user`);
-        endpoint = '/users/fcm-tokens/save';
-        authTokenKey = 'accessToken';
-    }
-
-    // Get auth token
+    const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
     const authToken = localStorage.getItem(authTokenKey);
     if (!authToken) {
-      // console.log(`[FCM] ❌ No auth token found for ${userType} (${authTokenKey}), skipping registration`);
       return null;
     }
 
-    // Save to backend
     const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-    // console.log(`[FCM] Saving to backend: ${baseUrl}${endpoint}`);
-
-    const response = await fetch(`${baseUrl}${endpoint}`, {
+    const response = await fetch(`${baseUrl}${prefix}/save`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
       },
       body: JSON.stringify({
-        token: token,
-        platform: 'web'
+        token,
+        platform
       })
     });
 
-    // console.log(`[FCM] Backend response status: ${response.status}`);
-
     if (response.ok) {
       localStorage.setItem(storageKey, token);
-      // console.log('[FCM] ✅ FCM token registered with backend successfully!');
       return token;
-    } else {
-      const error = await response.json();
-      // console.error('[FCM] ❌ Failed to register token with backend:', error);
-      return null;
     }
+    return null;
   } catch (error) {
-    // console.error('[FCM] ❌ Error registering FCM token:', error);
+    console.error('[FCM] Error registering FCM token:', error);
     return null;
   }
 }
@@ -200,53 +203,39 @@ async function removeFCMToken(userType = 'user') {
     const platform = getPlatformType();
     const storageKey = `fcm_token_${userType}_${platform}`;
     const tokenToRemove = localStorage.getItem(storageKey);
-
-    if (!tokenToRemove) {
-      // console.log('[FCM] No token found in localStorage to remove');
-      return;
-    }
-
-    // console.log(`[FCM] Removing ${platform} token for ${userType}...`);
-
-    // Determine API endpoint based on user type
-    let endpoint;
-    let authTokenKey;
-    switch (userType) {
-      case 'vendor':
-        endpoint = '/vendors/fcm-tokens/remove';
-        authTokenKey = 'vendorAccessToken';
-        break;
-      case 'worker':
-        endpoint = '/workers/fcm-tokens/remove';
-        authTokenKey = 'workerAccessToken';
-        break;
-      default:
-        endpoint = '/users/fcm-tokens/remove';
-        authTokenKey = 'accessToken';
-    }
-
+    const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
     const authToken = localStorage.getItem(authTokenKey);
-    // If we have an auth token, try to remove from backend
+
     if (authToken) {
       const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-
-      // Call remove endpoint with specific token
-      await fetch(`${baseUrl}${endpoint}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
-        body: JSON.stringify({
-          token: tokenToRemove,
-          platform: platform
-        })
-      });
+      if (tokenToRemove) {
+        await fetch(`${baseUrl}${prefix}/remove`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            token: tokenToRemove,
+            platform
+          })
+        });
+      } else {
+        await fetch(`${baseUrl}${prefix}/remove-all`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ platform })
+        });
+      }
       console.log(`[FCM] ✅ Token removed from backend`);
     }
 
     // Always remove from local storage
     localStorage.removeItem(storageKey);
+    localStorage.removeItem(`fcm_token_${userType}_web`);
     console.log(`[FCM] Token cleared from localStorage`);
   } catch (error) {
     console.error('[FCM] Error removing FCM token:', error);
@@ -309,10 +298,49 @@ async function initializePushNotifications() {
   }
 }
 
+/**
+ * Ensure FCM token is saved and trigger a test push notification from backend
+ * @param {string} userType - 'user', 'vendor', or 'worker'
+ * @returns {Promise<Object>}
+ */
+async function sendTestPushNotification(userType = 'user') {
+  const platform = getPlatformType();
+  const { prefix, authTokenKey } = getFCMConfigForUserType(userType);
+  const authToken = localStorage.getItem(authTokenKey);
+
+  if (!authToken) {
+    throw new Error('Please log in to test push notifications.');
+  }
+
+  // Ensure current device FCM token is registered in DB before testing
+  const token = await registerFCMToken(userType, true);
+  if (!token) {
+    throw new Error('Notification permission denied or FCM token unavailable. Please allow notifications in browser settings.');
+  }
+
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+  const response = await fetch(`${baseUrl}${prefix}/test`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authToken}`
+    },
+    body: JSON.stringify({ platform })
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data?.success) {
+    throw new Error(data?.message || data?.error || 'Failed to send test notification.');
+  }
+
+  return data;
+}
+
 export {
   initializePushNotifications,
   registerFCMToken,
   removeFCMToken,
+  sendTestPushNotification,
   setupForegroundNotificationHandler,
   requestNotificationPermission,
   getFCMToken

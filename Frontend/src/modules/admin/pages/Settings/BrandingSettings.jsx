@@ -47,7 +47,17 @@ const ImageUploadCard = ({ title, icon: Icon, type, currentUrl, onUpload }) => {
       <div className="space-y-5">
         <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center bg-gray-50 flex flex-col items-center justify-center">
           {preview ? (
-            <img src={preview.startsWith('http') ? preview : `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000'}/${preview}`} alt={`${title} Preview`} className="max-h-32 object-contain mb-4" />
+            <img
+              src={
+                preview.startsWith('http') || preview.startsWith('blob:') || preview.startsWith('data:')
+                  ? preview
+                  : preview.startsWith('/')
+                    ? preview
+                    : `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000'}/${preview}`
+              }
+              alt={`${title} Preview`}
+              className="max-h-32 object-contain mb-4"
+            />
           ) : (
             <div className="w-20 h-20 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
               <FiImage className="text-gray-400 w-8 h-8" />
