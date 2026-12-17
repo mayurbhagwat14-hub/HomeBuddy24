@@ -43,6 +43,15 @@ const LogoLoader = ({ fullScreen = false, overlay = false, inline = false, size 
     return () => clearTimeout(t);
   }, [inline]);
 
+  // Inside buttons: a small plain spinner only (no logo / app name)
+  if (inline) {
+    return (
+      <span className="relative z-10 flex items-center justify-center" role="status" aria-label="Loading">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      </span>
+    );
+  }
+
   if (!visible) {
     // Keep the layout space (no jump), but render nothing visible
     return fullScreen ? null : <div className={containerClasses} aria-busy="true" />;
