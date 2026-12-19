@@ -141,12 +141,16 @@ class BookingScheduler {
             if (totalElapsed > MAX_SEARCH_TIME_MS) {
               console.log(`[BookingScheduler] ${booking.bookingNumber}: Search timed out. Cancelling.`);
 
-              await Booking.findByIdAndUpdate(booking._id, {
+              // Conditional on SEARCHING so a just-accepted/cancelled booking isn't overwritten
+              const timeoutResult = await Booking.updateOne({ _id: booking._id, status: BOOKING_STATUS.SEARCHING }, {
                 $set: {
                   status: BOOKING_STATUS.NO_VENDORS,
                   cancellationReason: 'No vendor accepted within time limit'
                 }
               });
+              // A vendor accepted (or user cancelled) in the meantime — don't tell the
+              // user the search failed (their checkout would auto-cancel an accepted booking).
+              if (timeoutResult.modifiedCount === 0) return;
 
               // Notify User
               if (this.io) {
@@ -157,7 +161,7 @@ class BookingScheduler {
               }
 
               // Remove from all notified vendors
-              if (booking.notifiedVendors && booking.notifiedVendors.length > 0) {
+              if (this.io && booking.notifiedVendors && booking.notifiedVendors.length > 0) {
                 booking.notifiedVendors.forEach(vId => {
                   this.io.to(`vendor_${vId}`).emit('removeVendorBooking', { id: booking._id });
                 });
