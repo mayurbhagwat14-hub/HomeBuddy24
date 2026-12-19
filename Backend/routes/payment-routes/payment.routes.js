@@ -47,7 +47,11 @@ const refundValidation = [
 router.post('/create-order', authenticate, isUser, createOrderValidation, createPaymentOrder);
 router.post('/verify', authenticate, isUser, verifyPaymentValidation, verifyPaymentWebhook);
 router.post('/wallet', authenticate, isUser, walletPaymentValidation, processWalletPayment);
-router.post('/refund', authenticate, isUser, refundValidation, processRefund);
+// SECURITY: '/refund' was exposed to users with no ownership/status check — any user could
+// refund any paid booking (even completed ones) to their wallet. Refunds for users are issued
+// by the cancel-booking flow (POST /api/users/bookings/:id/cancel), which applies the
+// cancellation-fee policy. Mount processRefund only behind an admin route if needed.
+// router.post('/refund', authenticate, isUser, refundValidation, processRefund);
 router.post('/pay-at-home', authenticate, isUser, walletPaymentValidation, confirmPayAtHome);
 router.post('/store-pay-on-delivery', authenticate, isUser, confirmStorePayOnDelivery);
 router.get('/history', authenticate, isUser, getPaymentHistory);

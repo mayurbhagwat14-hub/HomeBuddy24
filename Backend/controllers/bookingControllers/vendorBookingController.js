@@ -425,10 +425,9 @@ const rejectBooking = async (req, res) => {
       v => v.toString() !== vendorId.toString()
     );
 
-    // Remove from potentialVendors too
-    booking.potentialVendors = booking.potentialVendors.filter(
-      v => v.vendorId?.toString() !== vendorId.toString()
-    );
+    // NOTE: potentialVendors is intentionally NOT modified. The scheduler picks each wave by
+    // index (slice(start, end)); removing an entry shifted the indexes and silently skipped
+    // vendors in the next wave.
 
     // Check if ALL vendors have rejected
     const pendingRequests = await BookingRequest.countDocuments({
@@ -436,7 +435,14 @@ const rejectBooking = async (req, res) => {
       status: { $in: ['PENDING', 'VIEWED'] }
     });
 
-    const remainingPotential = booking.potentialVendors.length;
+    const rejectedVendorIds = new Set(
+      (await BookingRequest.distinct('vendorId', { bookingId: id, status: 'REJECTED' }))
+        .map(v => v.toString())
+    );
+    rejectedVendorIds.add(vendorId.toString());
+    const remainingPotential = booking.potentialVendors.filter(
+      v => v.vendorId && !rejectedVendorIds.has(v.vendorId.toString())
+    ).length;
 
     if (pendingRequests === 0 && remainingPotential === 0) {
       // No vendors left - mark booking as rejected/failed
@@ -459,6 +465,16 @@ const rejectBooking = async (req, res) => {
           link: `/user/booking/${booking._id}`
         }
       });
+
+      // Tell the waiting checkout screen, otherwise the user stays on "searching" forever
+      // (the scheduler only processes SEARCHING bookings).
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`user_${booking.userId}`).emit('booking_search_failed', {
+          bookingId: booking._id.toString(),
+          message: 'No vendors are available for this booking right now. Please try again later.'
+        });
+      }
     }
     // Otherwise, booking stays SEARCHING for other vendors
 

@@ -147,7 +147,7 @@ const Checkout = () => {
           const response = await userAuthService.getCheckoutData();
           if (response.success) {
             // Set Config
-            setVisitedFee(response.settings?.visitedCharges || 29);
+            setVisitedFee(response.settings?.visitedCharges ?? 29); // ?? keeps an admin-configured 0
             setGstPercentage(response.settings?.serviceGstPercentage || 18);
 
             // Set Addresses
@@ -475,11 +475,19 @@ const Checkout = () => {
 
   // Search for nearby vendors
   const handleSearchVendors = async () => {
+    // A request is already live (user just minimised the search modal) — reopen it instead
+    // of creating a duplicate booking.
+    if (bookingRequest && currentStep === 'waiting') {
+      setShowVendorModal(true);
+      return;
+    }
+
     try {
       // Validate required fields
       if (bookingType === 'scheduled') {
         if (!selectedDate || !selectedTime) {
-          toast.error('Please select time slot');
+          // Button reads "Select Time Slot" here, so open the picker directly
+          setShowTimeSlotModal(true);
           return;
         }
         if (!addressDetails) {
@@ -619,7 +627,8 @@ const Checkout = () => {
           } else {
             await clearCartGlobal();
           }
-          setCartItems([]);
+          // Do NOT setCartItems([]) here: an empty cartItems makes this page render the
+          // "Your cart is empty" view, which unmounts the vendor-search modal mid-search.
         } catch (err) {
           console.error('Failed to clear cart after search start', err);
         }

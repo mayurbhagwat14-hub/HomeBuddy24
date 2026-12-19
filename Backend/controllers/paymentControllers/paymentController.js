@@ -141,6 +141,14 @@ const verifyPaymentWebhook = async (req, res) => {
       });
     }
 
+    // Idempotency: the same payment can be verified twice (handler retry, double tap).
+    // Without this, vendor earnings and transactions were credited twice.
+    const alreadyProcessed = (doc) =>
+      doc && doc.paymentStatus === PAYMENT_STATUS.SUCCESS && doc.razorpayPaymentId === razorpay_payment_id;
+    if (alreadyProcessed(storeOrder) || alreadyProcessed(booking)) {
+      return res.status(200).json({ success: true, message: 'Payment already verified' });
+    }
+
     if (storeOrder) {
       // Store Order Payment Logic
       storeOrder.paymentStatus = PAYMENT_STATUS.SUCCESS;
@@ -362,17 +370,19 @@ const processWalletPayment = async (req, res) => {
       });
     }
 
-    // Check wallet balance
-    if (user.wallet.balance < booking.finalAmount) {
+    // Atomic check-and-deduct: prevents double spending when two requests race
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: userId, 'wallet.balance': { $gte: booking.finalAmount } },
+      { $inc: { 'wallet.balance': -booking.finalAmount } },
+      { new: true }
+    );
+    if (!updatedUser) {
       return res.status(400).json({
         success: false,
         message: 'Insufficient wallet balance'
       });
     }
-
-    // Deduct from user wallet
-    user.wallet.balance -= booking.finalAmount;
-    await user.save();
+    user.wallet.balance = updatedUser.wallet.balance;
 
     const Transaction = require('../../models/Transaction');
     await Transaction.create({
@@ -676,10 +686,21 @@ const confirmPayAtHome = async (req, res) => {
       });
     }
 
+    if ([BOOKING_STATUS.CANCELLED, BOOKING_STATUS.COMPLETED, BOOKING_STATUS.REJECTED, BOOKING_STATUS.NO_VENDORS].includes(booking.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot change payment for a ${booking.status} booking`
+      });
+    }
+
     // Update booking status — NO earnings set (VendorBill handles that later)
     booking.paymentMethod = 'pay_at_home';
     booking.paymentStatus = PAYMENT_STATUS.PENDING;
-    booking.status = booking.vendorId ? BOOKING_STATUS.CONFIRMED : BOOKING_STATUS.SEARCHING;
+    // Only move status for pre-service states; never push an in-progress / work_done
+    // booking back to CONFIRMED.
+    if ([BOOKING_STATUS.PENDING, BOOKING_STATUS.SEARCHING, BOOKING_STATUS.AWAITING_PAYMENT].includes(booking.status)) {
+      booking.status = booking.vendorId ? BOOKING_STATUS.CONFIRMED : BOOKING_STATUS.SEARCHING;
+    }
 
     await booking.save();
 

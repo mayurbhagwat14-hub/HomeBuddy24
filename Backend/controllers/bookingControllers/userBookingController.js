@@ -52,7 +52,8 @@ const createBooking = async (req, res) => {
       bookingType // Extract bookingType
     } = req.body;
 
-    let visitingCharges = reqVisitingCharges !== undefined ? reqVisitingCharges : (reqVisitationFee || 0);
+    // Use ?? so a legitimate 0 (admin set convenience fee to 0) is not replaced by a default
+    let visitingCharges = reqVisitingCharges ?? reqVisitationFee ?? null;
 
     // Calculate total value from booked items or fallback to base (Move to top)
     let totalServiceValue = 0;
@@ -217,11 +218,11 @@ const createBooking = async (req, res) => {
           basePrice = reqBasePrice || (service.basePrice || 500);
           discount = reqDiscount || 0;
           tax = reqTax;
-          visitingCharges = (reqVisitingCharges !== undefined) ? reqVisitingCharges : (visitingCharges || 49);
+          if (visitingCharges == null) visitingCharges = 49;
           finalAmount = (basePrice - discount + tax + visitingCharges) + pendingPenalty;
         } else {
           // Backward compatibility: Reverse calculate
-          if (!visitingCharges) visitingCharges = 49;
+          if (visitingCharges == null) visitingCharges = 49;
           basePrice = Math.round((amount - visitingCharges) / 1.18);
           tax = amount - basePrice - visitingCharges;
           discount = 0;
@@ -229,7 +230,7 @@ const createBooking = async (req, res) => {
         }
       } else {
         // Fallback to service pricing (if no amount sent)
-        if (!visitingCharges) visitingCharges = 49;
+        if (visitingCharges == null) visitingCharges = 49;
         basePrice = service.basePrice || 500;
         discount = service.discountPrice ? (basePrice - service.discountPrice) : 0;
         tax = Math.round(basePrice * 0.18);
@@ -240,13 +241,8 @@ const createBooking = async (req, res) => {
     // NOTE: vendor earnings are NOT calculated at booking creation.
     // They are computed ONLY at bill generation (completeSelfJob) and stored in VendorBill.
     // This prevents inconsistency between Booking and VendorBill.
+    if (visitingCharges == null) visitingCharges = 0;
     console.log(`[CreateBooking] Payment=${paymentMethod}, FinalAmount=${finalAmount}, Penalty=${pendingPenalty}`);
-
-    // Clear penalty from user wallet if we charged it
-    if (pendingPenalty > 0) {
-      user.wallet.penalty = 0;
-      await user.save();
-    }
 
     // Ensure minimum amount for Razorpay (₹1) for paid bookings
     if (finalAmount < 1 && paymentMethod !== 'plan_benefit') {
@@ -311,6 +307,7 @@ const createBooking = async (req, res) => {
       discount,
       tax,
       visitingCharges,
+      penalty: pendingPenalty, // Previous cancellation fee carried into this booking (restored if cancelled for free)
       finalAmount,
       userPayableAmount: finalAmount,
       address: {
@@ -338,11 +335,23 @@ const createBooking = async (req, res) => {
       // notifiedVendors will be set after wave sorting
     });
 
+    // Clear penalty from user wallet only AFTER the booking (which carries it) was saved
+    if (pendingPenalty > 0) {
+      await User.updateOne({ _id: userId }, { $set: { 'wallet.penalty': 0 } });
+    }
+
+    const noVendorsFound = nearbyVendors.length === 0;
+
     // --- IMMEDIATE RESPONSE ---
     // Send immediate response to the client. All subsequent operations will run in the background.
     res.status(201).json({
       success: true,
-      message: 'Booking created successfully. We are finding vendors for you.',
+      message: noVendorsFound
+        ? 'No vendors are available nearby right now.'
+        : 'Booking created successfully. We are finding vendors for you.',
+      // The frontend relies on this flag: the socket event below can fire before
+      // the checkout page has connected its socket.
+      noVendorsFound,
       data: {
         _id: booking._id,
         bookingNumber: booking.bookingNumber,
@@ -432,14 +441,16 @@ const createBooking = async (req, res) => {
           }
         } else {
           console.warn(`[CreateBooking] NO VENDORS FOUND nearby! Push notifications will not be sent.`);
-          // Update booking status if no vendors found
-          bookingForBackground.status = BOOKING_STATUS.NO_VENDORS;
-          await bookingForBackground.save();
+          // Update booking status if no vendors found (don't overwrite if the user already cancelled it)
+          await Booking.updateOne(
+            { _id: bookingForBackground._id, status: BOOKING_STATUS.SEARCHING },
+            { $set: { status: BOOKING_STATUS.NO_VENDORS } }
+          );
 
           const { getIO } = require('../../sockets');
           const io = getIO();
           if (io) {
-            io.to(userId.toString()).emit('booking_search_failed', {
+            io.to(`user_${userId.toString()}`).emit('booking_search_failed', {
               bookingId: bookingForBackground._id,
               message: 'No experts found nearby. The request was automatically cancelled.'
             });
@@ -525,9 +536,17 @@ const createBooking = async (req, res) => {
             // dataOnly: true // Removed to ensure User sees the visual notification
           }
         });
-        // Clear cart — single atomic operation
-        await Cart.findOneAndUpdate({ userId }, { $set: { items: [] } });
-        console.log(`[CreateBooking][bg] Cart cleared for user ${userId}`);
+        // Clear only the booked category from the cart (checkout is per-category; wiping
+        // the whole cart deleted items of other categories). Skip when no vendors were
+        // found: the frontend auto-cancels that booking and the user keeps their cart.
+        if (wave1Vendors.length > 0) {
+          const bookedCategory = bookingForBackground.serviceCategory;
+          await Cart.updateOne(
+            { userId },
+            { $pull: { items: { $or: [{ category: bookedCategory }, { categoryTitle: bookedCategory }] } } }
+          );
+          console.log(`[CreateBooking][bg] Cart items of "${bookedCategory}" cleared for user ${userId}`);
+        }
 
         // Send vendor notification if it was a direct booking (vendorId provided)
         if (vendorId) {
@@ -711,6 +730,13 @@ const cancelBooking = async (req, res) => {
       });
     }
 
+    if (booking.status === BOOKING_STATUS.WORK_DONE) {
+      return res.status(400).json({
+        success: false,
+        message: 'Work is already done for this booking. Please complete the payment.'
+      });
+    }
+
     // --- REFUND & CANCELLATION FEE LOGIC ---
     let refundAmount = 0;
     let cancellationFee = 0;
@@ -730,8 +756,11 @@ const cancelBooking = async (req, res) => {
 
     const hasStartedJourney = !!booking.journeyStartedAt;
     const isPaid = booking.paymentStatus === PAYMENT_STATUS.SUCCESS;
-    const isWalletOrOnline = ['wallet', 'razorpay', 'upi', 'card'].includes(booking.paymentMethod);
-    const isCash = booking.paymentMethod === 'cash';
+    // NOTE: verifyPaymentWebhook stores Razorpay payments as 'online' — it must be here,
+    // otherwise online-paid bookings never get refunded on cancellation.
+    const isWalletOrOnline = ['wallet', 'online', 'razorpay', 'upi', 'card'].includes(booking.paymentMethod);
+    // Penalty from an earlier cancellation that was added to this booking's amount
+    const carriedPenalty = booking.penalty || 0;
 
     if (hasStartedJourney) {
       // SCENARIO: Worker/Vendor already started journey
@@ -763,7 +792,8 @@ const cancelBooking = async (req, res) => {
       cancellationFee = 0;
 
       if (isPaid && isWalletOrOnline) {
-        refundAmount = booking.finalAmount;
+        // Earlier penalty was legitimately collected with this payment — keep it
+        refundAmount = Math.max(0, booking.finalAmount - carriedPenalty);
         refundMessage = `Booking cancelled successfully. Full refund of ₹${refundAmount} initiated to your wallet.`;
       } else {
         refundAmount = 0;
@@ -771,8 +801,12 @@ const cancelBooking = async (req, res) => {
       }
     }
 
+    // Unpaid booking cancelled: the earlier penalty carried into it was never collected,
+    // so put it back on the user's account instead of silently waiving it.
+    const restorePenalty = !isPaid && carriedPenalty > 0 ? carriedPenalty : 0;
+
     // Update User Wallet
-    if (refundAmount > 0 || (cancellationFee > 0 && !isPaid)) {
+    if (refundAmount > 0 || (cancellationFee > 0 && !isPaid) || restorePenalty > 0) {
       const User = require('../../models/User');
       const Transaction = require('../../models/Transaction');
 
@@ -809,6 +843,10 @@ const cancelBooking = async (req, res) => {
         console.log(`[CancelBooking] Added penalty of ₹${cancellationFee} to user ${userId}. Total Penalty: ${user.wallet.penalty}`);
       }
 
+      if (restorePenalty > 0) {
+        user.wallet.penalty = (user.wallet.penalty || 0) + restorePenalty;
+      }
+
       await user.save();
     }
 
@@ -819,6 +857,25 @@ const cancelBooking = async (req, res) => {
     booking.cancellationReason = cancellationReason || 'Cancelled by user';
 
     await booking.save();
+
+    // Still searching: expire pending vendor requests and remove the alert from vendors' screens
+    if (!booking.vendorId) {
+      try {
+        const BookingRequest = require('../../models/BookingRequest');
+        await BookingRequest.updateMany(
+          { bookingId: booking._id, status: { $in: ['PENDING', 'VIEWED'] } },
+          { $set: { status: 'EXPIRED', respondedAt: new Date() } }
+        );
+        const io = req.app.get('io');
+        if (io && booking.notifiedVendors?.length) {
+          booking.notifiedVendors.forEach(vId => {
+            io.to(`vendor_${vId.toString()}`).emit('removeVendorBooking', { id: booking._id.toString() });
+          });
+        }
+      } catch (cleanupErr) {
+        console.error('[CancelBooking] Vendor alert cleanup failed:', cleanupErr);
+      }
+    }
 
     // Send notification to user
     await createNotification({
@@ -929,6 +986,19 @@ const rescheduleBooking = async (req, res) => {
       });
     }
 
+    // Once the professional is on the way / working, the slot can no longer be changed
+    const reschedulable = [
+      BOOKING_STATUS.SEARCHING, BOOKING_STATUS.REQUESTED, BOOKING_STATUS.PENDING,
+      BOOKING_STATUS.CONFIRMED, BOOKING_STATUS.ACCEPTED, BOOKING_STATUS.ASSIGNED,
+      BOOKING_STATUS.AWAITING_PAYMENT
+    ];
+    if (!reschedulable.includes(booking.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot reschedule booking with status: ${booking.status}`
+      });
+    }
+
     // Update booking
     booking.scheduledDate = new Date(scheduledDate);
     booking.scheduledTime = scheduledTime;
@@ -936,28 +1006,27 @@ const rescheduleBooking = async (req, res) => {
       start: timeSlot.start,
       end: timeSlot.end
     };
-
-    // Reset status to pending if it was confirmed
-    if (booking.status === BOOKING_STATUS.CONFIRMED) {
-      booking.status = BOOKING_STATUS.PENDING;
-    }
+    // Status is intentionally kept as-is: resetting CONFIRMED -> PENDING left the booking
+    // stuck, since vendor start-job only accepts CONFIRMED/ASSIGNED.
 
     await booking.save();
 
-    // Send notification to vendor
-    await createNotification({
-      vendorId: booking.vendorId,
-      type: 'booking_created', // Keeping type as is for now
-      title: 'Booking Rescheduled',
-      message: `Booking ${booking.bookingNumber} has been rescheduled.`,
-      relatedId: booking._id,
-      relatedType: 'booking',
-      pushData: {
-        type: 'booking_rescheduled',
-        bookingId: booking._id.toString(),
-        link: `/vendor/bookings/${booking._id}`
-      }
-    });
+    // Send notification to vendor (only if one is assigned)
+    if (booking.vendorId) {
+      await createNotification({
+        vendorId: booking.vendorId,
+        type: 'booking_created', // Keeping type as is for now
+        title: 'Booking Rescheduled',
+        message: `Booking ${booking.bookingNumber} has been rescheduled.`,
+        relatedId: booking._id,
+        relatedType: 'booking',
+        pushData: {
+          type: 'booking_rescheduled',
+          bookingId: booking._id.toString(),
+          link: `/vendor/bookings/${booking._id}`
+        }
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -1152,10 +1221,20 @@ const deleteBooking = async (req, res) => {
       });
     }
 
-    // Since we don't have a deletedByUser flag, we can either hard delete 
-    // or add it. Let's just hard delete for now if it's cancelled
-    // Alternatively, just delete it directly.
-    await Booking.deleteOne({ _id: id });
+    // Only finished bookings may be removed from history. Deleting an active/paid booking
+    // would orphan the vendor's job, the payment and the bill.
+    const deletable = [
+      BOOKING_STATUS.CANCELLED, BOOKING_STATUS.COMPLETED,
+      BOOKING_STATUS.REJECTED, BOOKING_STATUS.NO_VENDORS
+    ];
+    if (!deletable.includes(booking.status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Only cancelled or completed bookings can be removed from history'
+      });
+    }
+
+    await Booking.deleteOne({ _id: id, userId });
 
     res.status(200).json({
       success: true,
