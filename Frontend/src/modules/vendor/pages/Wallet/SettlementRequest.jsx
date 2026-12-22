@@ -107,35 +107,15 @@ const SettlementRequest = () => {
   };
 
   const uploadToCloudinary = async (file) => {
-    // 1. Get Signature from Backend
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    const sigRes = await fetch(`${apiUrl}/api/upload/sign-signature`);
-    const sigData = await sigRes.json();
-
-    if (!sigData.success) {
-      throw new Error(sigData.message || 'Failed to get upload signature');
-    }
-
-    const { signature, timestamp, cloudName, apiKey, folder } = sigData;
-
-    // 2. Upload to Cloudinary
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || ((import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api');
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('api_key', apiKey);
-    formData.append('timestamp', timestamp);
-    formData.append('signature', signature);
-    if (folder) formData.append('folder', folder);
-
-    const res = await fetch(
-      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      { method: 'POST', body: formData }
-    );
-
+    const res = await fetch(baseUrl + '/upload', { method: 'POST', body: formData });
     const data = await res.json();
-    if (data.error) {
-      throw new Error(data.error.message);
+    if (!res.ok || !data?.success || !data?.imageUrl) {
+      throw new Error(data?.message || data?.error || 'Failed to upload file');
     }
-    return data.secure_url;
+    return data.imageUrl;
   };
 
   const handleNativeCamera = async () => {

@@ -1351,6 +1351,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setBannerForm((p) => ({ ...p, imageUrl: response.imageUrl }));
                         toast.success("Image uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload image");
                       }
                     } catch (error) {
                       console.error('Banner upload error:', error);
@@ -1469,6 +1471,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setPromoForm((p) => ({ ...p, imageUrl: response.imageUrl }));
                         toast.success("Image uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload image");
                       }
                     } catch (error) {
                       console.error('Promo upload error:', error);
@@ -1627,6 +1631,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setCuratedForm((p) => ({ ...p, gifUrl: response.imageUrl }));
                         toast.success("Media uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload media");
                       }
                     } catch (error) {
                       console.error('Curated upload error:', error);
@@ -1741,6 +1747,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setNoteworthyForm((p) => ({ ...p, imageUrl: response.imageUrl }));
                         toast.success("Image uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload image");
                       }
                     } catch (error) {
                       console.error('Noteworthy upload error:', error);
@@ -1853,6 +1861,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setBookedForm((p) => ({ ...p, imageUrl: response.imageUrl }));
                         toast.success("Image uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload image");
                       }
                     } catch (error) {
                       console.error('Booked upload error:', error);
@@ -2195,6 +2205,8 @@ const HomePage = ({ catalog, setCatalog, selectedCity }) => {
                       if (response.success) {
                         setCardForm((p) => ({ ...p, imageUrl: response.imageUrl }));
                         toast.success("Media uploaded!");
+                      } else {
+                        toast.error(response.error || response.message || "Failed to upload media");
                       }
                     } catch (error) {
                       console.error('Card upload error:', error);

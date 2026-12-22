@@ -29,6 +29,7 @@ const Reviews = lazy(() => import('../pages/Reviews'));
 
 const StoreProducts = lazy(() => import('../pages/StoreProducts'));
 const StoreOrders = lazy(() => import('../pages/StoreOrders'));
+const K2PureOrders = lazy(() => import('../pages/K2PureOrders'));
 
 // Loading fallback component
 import LogoLoader from '../../../components/common/LogoLoader';
@@ -72,7 +73,9 @@ const AdminRoutes = () => {
           <Route path="settlements/*" element={<Settlements />} />
           {/* Store Products & Orders */}
           <Route path="store-products/*" element={<StoreProducts />} />
+          <Route path="store/products/*" element={<StoreProducts />} />
           <Route path="store-orders/*" element={<StoreOrders />} />
+          <Route path="k2-pure-orders/*" element={<K2PureOrders />} />
           <Route path="settings/*" element={<Settings />} />
         </Route>
       </Routes>

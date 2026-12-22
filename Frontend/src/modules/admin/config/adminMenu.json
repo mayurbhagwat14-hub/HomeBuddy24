@@ -53,6 +53,15 @@
     "children": []
   },
   {
+    "title": "K2 Pure Orders",
+    "route": "/admin/k2-pure-orders",
+    "allowedRoles": [
+      "super_admin",
+      "admin"
+    ],
+    "children": []
+  },
+  {
     "title": "Workers",
     "route": "/admin/workers",
     "allowedRoles": [

@@ -27,6 +27,8 @@ import SearchOverlay from './components/SearchOverlay';
 import LogoLoader from '../../../../components/common/LogoLoader';
 import AddressSelectionModal from '../Checkout/components/AddressSelectionModal';
 import ScrapPromotionCard from './components/ScrapPromotionCard';
+import K2PureSlider from './components/K2PureSlider';
+import K2PureOrderModal from './components/K2PureOrderModal';
 import DebugConsole from '../../components/common/DebugConsole';
 
 
@@ -44,6 +46,8 @@ const Home = () => {
   const location = useLocation();
   const [address, setAddress] = useState(localStorage.getItem('currentAddress') || 'Select Location');
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
+  const [isK2PureModalOpen, setIsK2PureModalOpen] = useState(false);
+  const [k2PureConfig, setK2PureConfig] = useState(null);
   const [houseNumber, setHouseNumber] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isLocationSupported, setIsLocationSupported] = useState(true);
@@ -53,6 +57,19 @@ const Home = () => {
   const { cartCount, addToCart } = useCart();
   const { currentCity, cities, selectCity, loading: cityLoading } = useCity();
   const socket = useSocket();
+
+  // Fetch K2 Pure slider & packs config from Admin settings
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+    fetch(`${apiBase}/k2-pure-orders/config`)
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.success && json.data) {
+          setK2PureConfig(json.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Listen for real-time Home Content updates (e.g. Scrap Toggle)
   useEffect(() => {
@@ -567,6 +584,11 @@ const Home = () => {
                 </motion.section>
               )}
 
+              {/* K2 Pure Water Slider */}
+              <motion.section variants={itemVariants} initial="hidden" animate="visible">
+                <K2PureSlider config={k2PureConfig} onClick={() => setIsK2PureModalOpen(true)} />
+              </motion.section>
+
 
               {/* Curated Services */}
               {homeContent?.isCuratedVisible !== false && (
@@ -719,7 +741,7 @@ const Home = () => {
       </motion.div>
 
       {/* Bottom Navigation */}
-      {!isAddressModalOpen && <BottomNav />}
+      {!isAddressModalOpen && !isK2PureModalOpen && <BottomNav />}
 
       {/* Category Modal */}
       <CategoryModal
@@ -749,6 +771,13 @@ const Home = () => {
         houseNumber={houseNumber}
         onHouseNumberChange={setHouseNumber}
         onSave={handleAddressSave}
+      />
+
+      {/* K2 Pure Water Order Modal */}
+      <K2PureOrderModal
+        isOpen={isK2PureModalOpen}
+        onClose={() => setIsK2PureModalOpen(false)}
+        packs={k2PureConfig?.packs}
       />
 
       <DebugConsole />
