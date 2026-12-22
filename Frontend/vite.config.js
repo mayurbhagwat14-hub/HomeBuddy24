@@ -5,17 +5,21 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 
-// Split heavy third-party libraries into their own long-cached chunks
+// Split heavy third-party libraries into smaller, long-cached chunks
 const vendorGroups = {
-  'vendor-react': ['react', 'react-dom', 'react-router', 'react-router-dom', 'scheduler'],
+  'vendor-react-core': ['react', 'react-dom', 'scheduler'],
+  'vendor-router': ['react-router', 'react-router-dom'],
   'vendor-firebase': ['firebase', '@firebase'],
-  'vendor-charts': ['recharts', 'd3-', 'victory-vendor'],
+  'vendor-recharts': ['recharts', 'victory-vendor'],
+  'vendor-d3': ['d3-'],
   'vendor-motion': ['framer-motion', 'motion-dom', 'motion-utils'],
   'vendor-gsap': ['gsap'],
   'vendor-maps': ['@react-google-maps', '@googlemaps'],
+  'vendor-leaflet': ['leaflet', 'react-leaflet'],
   'vendor-socket': ['socket.io-client', 'engine.io-client', 'socket.io-parser'],
   'vendor-icons': ['react-icons'],
   'vendor-date': ['moment', 'date-fns'],
+  'vendor-utils': ['axios', 'zod', 'react-hot-toast', 'react-dropzone'],
 };
 
 export default defineConfig({
@@ -27,7 +31,8 @@ export default defineConfig({
     target: 'es2020',
     sourcemap: false,
     reportCompressedSize: false, // skips gzip size calculation -> faster builds
-    chunkSizeWarningLimit: 600,
+    modulePreload: { polyfill: false },
+    chunkSizeWarningLimit: 500,
     rollupOptions: {
       output: {
         manualChunks(id) {
