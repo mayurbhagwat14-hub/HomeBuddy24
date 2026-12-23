@@ -41,8 +41,8 @@ const BookingDetails = () => {
   });
 
   const [supportInfo, setSupportInfo] = useState({
-    email: 'support@k2pure.in',
-    phone: ''
+    email: 'homebuddy24hr@gmail.com',
+    phone: '+917014641102'
   });
 
   const socket = useAppNotifications();
@@ -55,15 +55,15 @@ const BookingDetails = () => {
         if (response.data?.success && response.data?.settings) {
           const { supportEmail, supportPhone } = response.data.settings;
           setSupportInfo({
-            email: supportEmail || 'support@k2pure.in',
-            phone: supportPhone || '+919999999999'
+            email: supportEmail || 'homebuddy24hr@gmail.com',
+            phone: supportPhone || '+917014641102'
           });
         }
       } catch (error) {
         console.error('Failed to fetch support settings:', error);
         setSupportInfo({
-          email: 'support@k2pure.in',
-          phone: '+919999999999'
+          email: 'homebuddy24hr@gmail.com',
+          phone: '+917014641102'
         });
       }
     };

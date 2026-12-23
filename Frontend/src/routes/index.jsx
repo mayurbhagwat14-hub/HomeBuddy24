@@ -21,6 +21,7 @@ const AppRoutes = () => {
     <Routes>
       {/* Landing Page */}
       <Route path="/Home" element={<LandingPage />} />
+      <Route path="/landing" element={<LandingPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage audience="all" />} />
 
       {/* Redirect Root Slash to User App */}

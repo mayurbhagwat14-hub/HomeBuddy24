@@ -17,8 +17,8 @@ const HelpSupport = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showContactForm, setShowContactForm] = useState(false);
   const [supportInfo, setSupportInfo] = useState({
-    email: `support@${appName.toLowerCase().replace(/\s+/g, '')}.com`,
-    phone: '',
+    email: 'homebuddy24hr@gmail.com',
+    phone: '+91 70146 41102',
     whatsapp: ''
   });
 
@@ -29,8 +29,8 @@ const HelpSupport = () => {
         if (response.data?.success && response.data?.settings) {
           const { supportEmail, supportPhone, supportWhatsapp } = response.data.settings;
           setSupportInfo({
-            email: supportEmail || `support@${appName.toLowerCase().replace(/\s+/g, '')}.com`,
-            phone: supportPhone || '',
+            email: supportEmail || 'homebuddy24hr@gmail.com',
+            phone: supportPhone || '+91 70146 41102',
             whatsapp: supportWhatsapp || ''
           });
         }

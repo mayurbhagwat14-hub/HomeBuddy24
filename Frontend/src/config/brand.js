@@ -4,7 +4,7 @@
 export const BRAND_NAME = 'K2 Pure';
 export const BRAND_LOGO = '/k2pure-logo.png'; // square logo, already contains the "K2 PURE" wordmark
 export const BRAND_BADGE = '/k2pure-badge.png'; // mountain only, for tiny icons
-export const BRAND_SUPPORT_EMAIL = 'support@k2pure.in';
+export const BRAND_SUPPORT_EMAIL = 'homebuddy24hr@gmail.com';
 
 export const BRAND_COLORS = {
   navy: '#0B1F66', // "K2"

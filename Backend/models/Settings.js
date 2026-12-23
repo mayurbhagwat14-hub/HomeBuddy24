@@ -191,11 +191,11 @@ const settingsSchema = new mongoose.Schema({
   // Support Settings
   supportEmail: {
     type: String,
-    default: ''
+    default: 'homebuddy24hr@gmail.com'
   },
   supportPhone: {
     type: String,
-    default: ''
+    default: '+91 70146 41102'
   },
   supportWhatsapp: {
     type: String,
