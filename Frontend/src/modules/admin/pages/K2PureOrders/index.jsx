@@ -130,12 +130,11 @@ const K2PureOrders = () => {
     setUploadingBannerIdx(idx);
     try {
       const url = await uploadToCloudinary(file, 'k2-pure');
-      setConfig((prev) => {
-        const nextBanners = [...(prev.banners || [])];
-        nextBanners[idx] = { ...nextBanners[idx], imageUrl: url };
-        return { ...prev, banners: nextBanners };
-      });
-      toast.success('Banner image uploaded to Cloudinary!');
+      const nextBanners = [...(config.banners || [])];
+      nextBanners[idx] = { ...nextBanners[idx], imageUrl: url };
+      const nextConfig = { ...config, banners: nextBanners };
+      setConfig(nextConfig);
+      await persistConfig(nextConfig, 'Banner image uploaded & saved!');
     } catch (error) {
       console.error('Banner upload failed:', error);
       toast.error(error?.response?.data?.message || error?.message || 'Failed to upload banner');
@@ -158,11 +157,11 @@ const K2PureOrders = () => {
     }));
   };
 
-  const handleRemoveBanner = (idx) => {
-    setConfig((prev) => ({
-      ...prev,
-      banners: (prev.banners || []).filter((_, i) => i !== idx)
-    }));
+  const handleRemoveBanner = async (idx) => {
+    const nextBanners = (config.banners || []).filter((_, i) => i !== idx);
+    const nextConfig = { ...config, banners: nextBanners };
+    setConfig(nextConfig);
+    await persistConfig(nextConfig, 'Slide removed!');
   };
 
   const persistConfig = async (nextConfig, successMsg = 'Saved successfully!') => {
@@ -287,7 +286,20 @@ const K2PureOrders = () => {
             <p className="text-xs text-gray-500">Manage Home slider banners, water products &amp; customer orders</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('config');
+              openAddProductForm();
+              setTimeout(() => {
+                document.getElementById('k2-product-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 150);
+            }}
+            className="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 text-white hover:bg-sky-700 flex items-center gap-1.5 shadow-sm transition-all"
+          >
+            <FiPlus className="w-4 h-4" /> Add Product
+          </button>
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
@@ -514,13 +526,23 @@ const K2PureOrders = () => {
                 <h2 className="text-lg font-bold text-gray-800">Slider Banners (Cloudinary Upload)</h2>
                 <p className="text-xs text-gray-500">Upload one or more photos for the Home slider</p>
               </div>
-              <button
-                type="button"
-                onClick={handleAddBanner}
-                className="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 flex items-center gap-1.5"
-              >
-                <FiPlus className="w-4 h-4" /> Add Slide
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddBanner}
+                  className="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-700 text-xs font-bold hover:bg-sky-100 flex items-center gap-1.5"
+                >
+                  <FiPlus className="w-4 h-4" /> Add Slide
+                </button>
+                <button
+                  type="button"
+                  onClick={() => persistConfig(config, 'Banners saved!')}
+                  disabled={savingConfig}
+                  className="px-3.5 py-2 rounded-xl bg-[#008080] text-white text-xs font-bold hover:bg-[#006666] flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  <FiSave className="w-3.5 h-3.5" /> Save Banners
+                </button>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -610,7 +632,7 @@ const K2PureOrders = () => {
           </div>
 
           {/* Water Products Management */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-5">
+          <div id="k2-product-section" className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-800">Water Products &amp; Pricing</h2>

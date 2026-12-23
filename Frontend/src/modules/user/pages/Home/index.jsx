@@ -61,7 +61,7 @@ const Home = () => {
   // Fetch K2 Pure slider & packs config from Admin settings
   useEffect(() => {
     const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-    fetch(`${apiBase}/k2-pure-orders/config`)
+    fetch(`${apiBase}/k2-pure-orders/config`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
         if (json?.success && json.data) {
