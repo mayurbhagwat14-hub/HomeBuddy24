@@ -347,6 +347,12 @@ const Home = () => {
   };
 
   const handlePromoClick = (promo) => {
+    if (!promo) return;
+    const promoText = `${promo.title || ''} ${promo.slug || ''} ${promo.route || ''}`.toLowerCase();
+    if (/k2\s*-?\s*pure/.test(promoText)) {
+      setIsK2PureModalOpen(true);
+      return;
+    }
     if (promo.targetCategoryId) {
       const cat = categories.find(c => (c.id === promo.targetCategoryId || c._id === promo.targetCategoryId));
       if (cat) {
