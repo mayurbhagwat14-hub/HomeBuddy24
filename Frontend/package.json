@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node init && vite --host",
     "build": "node init && vite build",
+    "build:fast": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
