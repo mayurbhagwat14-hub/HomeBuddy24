@@ -36,7 +36,7 @@ const Footer = () => {
         { label: 'Help & Support', path: '/user/help-support' },
         { label: 'Cancellation Policy', path: '/user/cancellation-policy' },
         { label: 'Terms & Conditions', path: '#' },
-        { label: 'Privacy Policy', path: '#' },
+        { label: 'Privacy Policy', path: '/user/privacy-policy' },
       ]
     },
     {
@@ -140,7 +140,7 @@ const Footer = () => {
             © {currentYear} {settings?.companyName || appName}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link to="#" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">Privacy</Link>
+            <Link to="/user/privacy-policy" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">Privacy</Link>
             <Link to="#" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">Terms</Link>
             <Link to="#" className="text-xs text-gray-400 hover:text-gray-600 transition-colors">Cookies</Link>
           </div>

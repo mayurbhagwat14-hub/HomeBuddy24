@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiUser, FiEdit2, FiMapPin, FiPhone, FiMail, FiBriefcase, FiStar, FiChevronRight, FiTag, FiLogOut, FiSettings } from 'react-icons/fi';
+import { FiUser, FiEdit2, FiMapPin, FiPhone, FiMail, FiBriefcase, FiStar, FiChevronRight, FiTag, FiLogOut, FiSettings, FiShield } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import { workerTheme as themeColors, vendorTheme } from '../../../../theme';
@@ -305,6 +305,19 @@ const Profile = () => {
           </button>
 
           <button
+            onClick={() => navigate('/worker/privacy-policy')}
+            className="w-full bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-gray-100 transition-all active:scale-[0.98] hover:shadow-md"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center">
+                <FiShield className="w-5 h-5 text-slate-700" />
+              </div>
+              <span className="font-bold text-slate-800">Privacy Policy</span>
+            </div>
+            <FiChevronRight className="w-5 h-5 text-slate-400" />
+          </button>
+
+          <button
             onClick={(e) => {
               e.preventDefault();
               handleLogout();
@@ -316,6 +329,19 @@ const Profile = () => {
                 <FiLogOut className="w-5 h-5 text-red-500" />
               </div>
               <span className="font-bold text-red-500">Log Out</span>
+            </div>
+            <FiChevronRight className="w-5 h-5 text-slate-400" />
+          </button>
+
+          <button
+            onClick={() => navigate('/worker/privacy-policy')}
+            className="w-full bg-white rounded-2xl p-4 flex items-center justify-between shadow-sm border border-gray-100 transition-all active:scale-[0.98] hover:shadow-md"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center">
+                <FiShield className="w-5 h-5 text-slate-700" />
+              </div>
+              <span className="font-bold text-slate-800">Privacy Policy</span>
             </div>
             <FiChevronRight className="w-5 h-5 text-slate-400" />
           </button>

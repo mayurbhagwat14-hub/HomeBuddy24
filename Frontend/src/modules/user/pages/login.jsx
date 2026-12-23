@@ -359,8 +359,13 @@ const Login = () => {
         </div>
       </div>
 
-      <div className="mt-8 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400 animate-fade-in animate-stagger-4 relative z-10">
-        &copy; {new Date().getFullYear()} {appName}. All rights reserved.
+      <div className="mt-8 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400 animate-fade-in animate-stagger-4 relative z-10 space-y-2">
+        <div>
+          <Link to="/privacy-policy?audience=user" className="text-[#008080] hover:underline underline-offset-4">
+            Privacy Policy
+          </Link>
+        </div>
+        <div>&copy; {new Date().getFullYear()} {appName}. All rights reserved.</div>
       </div>
       <DebugConsole />
     </div>

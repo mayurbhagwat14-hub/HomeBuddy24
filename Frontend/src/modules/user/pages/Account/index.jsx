@@ -425,6 +425,11 @@ const Account = () => {
               label="Help & Support"
               onClick={() => navigate('/user/help-support')}
             />
+            <MenuItem
+              icon={FiShield}
+              label="Privacy Policy"
+              onClick={() => navigate('/user/privacy-policy')}
+            />
             <motion.button
               whileTap={{ scale: 0.98 }}
               onClick={() => navigate('/user/about-HomeBuddy24')}

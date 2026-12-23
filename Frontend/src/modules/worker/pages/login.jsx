@@ -309,6 +309,11 @@ const WorkerLogin = () => {
             Register as Xpert
           </Link>
         </p>
+        <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-gray-400 relative z-10">
+          <Link to="/privacy-policy?audience=worker" className="text-[#008080] hover:underline underline-offset-4">
+            Privacy Policy
+          </Link>
+        </p>
       </div>
     </div>
   );

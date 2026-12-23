@@ -62,6 +62,7 @@ const SettlementRequest = lazyLoad(() => import('../pages/Wallet/SettlementReque
 const SettlementHistory = lazyLoad(() => import('../pages/Wallet/SettlementHistory'));
 const MyRatings = lazyLoad(() => import('../pages/MyRatings'));
 const AboutHomeBuddy24 = lazyLoad(() => import('../pages/AboutHomebuddy'));
+const PrivacyPolicyPage = lazyLoad(() => import('../../../components/common/PrivacyPolicyPage'));
 const BillingPage = lazyLoad(() => import('../pages/BillingPage'));
 
 
@@ -125,6 +126,7 @@ const VendorRoutes = () => {
               <Route path="/notifications" element={<ProtectedRoute userType="vendor"><Notifications /></ProtectedRoute>} />
               <Route path="/my-ratings" element={<ProtectedRoute userType="vendor"><MyRatings /></ProtectedRoute>} />
               <Route path="/about-HomeBuddy24" element={<ProtectedRoute userType="vendor"><AboutHomeBuddy24 /></ProtectedRoute>} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage audience="vendor" />} />
             </Routes>
           </PageTransition>
         </Suspense>

@@ -62,6 +62,15 @@
     "children": []
   },
   {
+    "title": "Privacy Policy",
+    "route": "/admin/privacy-policy",
+    "allowedRoles": [
+      "super_admin",
+      "admin"
+    ],
+    "children": []
+  },
+  {
     "title": "Workers",
     "route": "/admin/workers",
     "allowedRoles": [

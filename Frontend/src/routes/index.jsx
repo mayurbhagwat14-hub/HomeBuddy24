@@ -7,6 +7,7 @@ const VendorRoutes = lazy(() => import('../modules/vendor/routes'));
 const WorkerRoutes = lazy(() => import('../modules/worker/routes'));
 const AdminRoutes = lazy(() => import('../modules/admin/routes'));
 const LandingPage = lazy(() => import('../modules/landing/pages/LandingPage'));
+const PrivacyPolicyPage = lazy(() => import('../components/common/PrivacyPolicyPage'));
 
 const RouteFallback = () => (
   <div className="flex min-h-screen items-center justify-center">
@@ -20,6 +21,7 @@ const AppRoutes = () => {
     <Routes>
       {/* Landing Page */}
       <Route path="/Home" element={<LandingPage />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicyPage audience="all" />} />
 
       {/* Redirect Root Slash to User App */}
       <Route path="/" element={<Navigate to="/user" replace />} />

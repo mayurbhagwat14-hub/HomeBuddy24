@@ -48,6 +48,7 @@ const Notifications = lazyLoad(() => import('../pages/Notifications'));
 const JobMap = lazyLoad(() => import('../pages/JobMap'));
 const JobTimeline = lazyLoad(() => import('../pages/JobTimeline'));
 const Wallet = lazyLoad(() => import('../pages/Wallet'));
+const PrivacyPolicyPage = lazyLoad(() => import('../../../components/common/PrivacyPolicyPage'));
 const BillingPage = lazyLoad(() => import('../pages/BillingPage'));
 
 // Loading fallback component
@@ -99,6 +100,7 @@ const WorkerRoutes = () => {
               <Route path="/settings" element={<ProtectedRoute userType="worker"><Settings /></ProtectedRoute>} />
               <Route path="/notifications" element={<ProtectedRoute userType="worker"><Notifications /></ProtectedRoute>} />
               <Route path="/wallet" element={<ProtectedRoute userType="worker"><Wallet /></ProtectedRoute>} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage audience="worker" />} />
             </Routes>
           </PageTransition>
         </Suspense>

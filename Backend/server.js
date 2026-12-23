@@ -212,6 +212,7 @@ app.use('/api/public', require('./routes/public-routes/catalog.routes'));
 app.use('/api/public', require('./routes/public-routes/plan.routes'));
 app.use('/api/public', require('./routes/public-routes/config.routes'));
 app.use('/api/k2-pure-orders', require('./routes/k2PureOrder.routes'));
+app.use('/api/privacy-policy', require('./routes/privacyPolicy.routes'));
 
 // 404 handler
 app.use((req, res) => {
