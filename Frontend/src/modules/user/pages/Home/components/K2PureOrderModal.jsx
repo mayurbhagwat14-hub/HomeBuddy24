@@ -5,10 +5,10 @@ import { toast } from 'react-hot-toast';
 import api from '../../../../../services/api';
 
 const DEFAULT_PACKS = [
-  { _id: '600ml-box', name: 'K2 Pure 600ml (Box of 24)', size: 'Box of 24', price: 240, tag: 'Popular' },
-  { _id: '1l-box', name: 'K2 Pure 1L (Box of 12)', size: 'Box of 12', price: 200, tag: 'Best Value' },
-  { _id: '20l-jar', name: 'K2 Pure 20L Water Jar', size: '20 Litre Jar', price: 60, tag: 'Home / Office' },
-  { _id: 'bulk', name: 'Bulk / Event Order (Custom)', size: 'Custom Qty', price: 0, tag: 'Custom Quote' }
+  { _id: '200ml-wholesale', name: 'K2 Pure 200ml (Peti of 48 Bottles)', size: '48 Bottles / Peti', price: 115, mrp: 119, tag: 'Wholesale (1,000+ Peti)' },
+  { _id: '500ml-wholesale', name: 'K2 Pure 500ml (Peti of 24 Bottles)', size: '24 Bottles / Peti', price: 90, mrp: 94, tag: 'Popular • 1,000+ Peti' },
+  { _id: '1l-wholesale', name: 'K2 Pure 1 Litre (Peti of 12 Bottles)', size: '12 Bottles / Peti', price: 70, mrp: 73, tag: 'Best Value • 1,000+ Peti' },
+  { _id: '3000-mix', name: '3,000 Peti Mix Packing (All Sizes)', size: '3,000 Peti (Mix)', price: 357000, mrp: 357000, tag: 'Mega Bulk Deal' }
 ];
 
 const STATUS_BADGES = {

@@ -34,10 +34,10 @@ const k2PureConfigSchema = new mongoose.Schema({
   packs: {
     type: [packSchema],
     default: [
-      { name: 'K2 Pure 600ml (Box of 24)', price: 240, tag: 'Popular', isActive: true },
-      { name: 'K2 Pure 1L (Box of 12)', price: 200, tag: 'Best Value', isActive: true },
-      { name: 'K2 Pure 20L Water Jar', price: 60, tag: 'Home / Office', isActive: true },
-      { name: 'Bulk / Event Order (Custom)', price: 0, tag: 'Custom Quote', isActive: true }
+      { name: 'K2 Pure 200ml (Peti of 48 Bottles)', size: '48 Bottles / Peti', price: 115, mrp: 119, tag: 'Wholesale (1,000+ Peti)', isActive: true },
+      { name: 'K2 Pure 500ml (Peti of 24 Bottles)', size: '24 Bottles / Peti', price: 90, mrp: 94, tag: 'Popular • 1,000+ Peti', isActive: true },
+      { name: 'K2 Pure 1 Litre (Peti of 12 Bottles)', size: '12 Bottles / Peti', price: 70, mrp: 73, tag: 'Best Value • 1,000+ Peti', isActive: true },
+      { name: '3,000 Peti Mix Packing (All Sizes)', size: '3,000 Peti (Mix)', price: 357000, mrp: 357000, tag: 'Mega Bulk Deal', isActive: true }
     ]
   }
 }, {
