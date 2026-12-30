@@ -40,20 +40,13 @@ const sendOTP = async (req, res) => {
 
     // 4. Send OTP via SMS
     const smsResult = await sendSMSOTP(phone, otp);
-
-    // Log OTP in development mode only (NEVER in production)
-    if (process.env.NODE_ENV === 'development' || process.env.USE_DEFAULT_OTP === 'true') {
-      console.log(`[DEV] OTP for ${phone}: ${otp}`);
+    if (!smsResult.success) {
+      return res.status(400).json({ success: false, message: smsResult.message });
     }
 
     // 5. Optional: Send email notification if email provided
     if (email) {
       await sendOTPEmail(email, otp, 'verification');
-    }
-
-    // Check if SMS failed
-    if (!smsResult.success) {
-      console.warn(`[OTP] SMS failed for ${phone}, but OTP stored for manual entry`);
     }
 
     res.status(200).json({

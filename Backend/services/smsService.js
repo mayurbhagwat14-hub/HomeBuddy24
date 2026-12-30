@@ -1,5 +1,7 @@
 const axios = require('axios');
 
+const SMS_FAILED_MESSAGE = 'We could not send the OTP. Please try again.';
+
 /**
  * Send SMS via SMS India Hub
  * @param {string} phone - Phone number
@@ -7,20 +9,21 @@ const axios = require('axios');
  * @returns {Promise<Object>} - Response data
  */
 const sendSMS = async (phone, message) => {
+  const last10 = String(phone || '').replace(/\D/g, '').slice(-10);
+  const maskedPhone = `******${last10.slice(-4)}`;
   try {
     // Check for Test Mode
     // Test / store-review numbers never get a real SMS (their OTP is always 123456)
     const { isTestPhone } = require('../utils/redisOtp.util');
     if (process.env.USE_DEFAULT_OTP === 'true' || isTestPhone(phone)) {
-      console.log(`[SMS MOCK] To: ${phone}, Msg: ${message}`);
+      console.log(`[SMS MOCK] Default OTP in use for ${maskedPhone}, SMS not sent`);
       return { success: true, data: 'Mock Success' };
     }
 
     // Check if SMS credentials are configured
     if (!process.env.SMS_INDIA_HUB_API_KEY || !process.env.SMS_INDIA_HUB_SENDER_ID) {
       console.warn('[SMS] SMS credentials missing in .env. SMS not sent.');
-      console.log(`[SMS MOCK] To: ${phone}, Msg: ${message}`);
-      return { success: false, message: 'SMS configuration missing' };
+      return { success: false, message: SMS_FAILED_MESSAGE };
     }
 
     // Build parameters with multiple possible auth field names
@@ -31,7 +34,8 @@ const sendSMS = async (phone, message) => {
       // Fallback fields for compatibility
       username: process.env.SMS_INDIA_HUB_USERNAME,
       apikey: process.env.SMS_INDIA_HUB_API_KEY,
-      msisdn: phone,
+      // Always 91 + last 10 digits (10-digit numbers can themselves start with 91)
+      msisdn: `91${last10}`,
       sid: process.env.SMS_INDIA_HUB_SENDER_ID,
       msg: message,
       fl: 0,
@@ -42,52 +46,29 @@ const sendSMS = async (phone, message) => {
       params.TemplateId = process.env.SMS_INDIA_HUB_DLT_TEMPLATE_ID;
     }
 
-    // Use HTTPS for secure transmission
-    const baseUrl = process.env.SMS_BASE_URL || 'https://cloud.smsindiahub.in/vendorsms/pushsms.aspx';
-    console.log('[SMS] Sending request to (HTTPS):', baseUrl);
-    console.log('[SMS] Params (masked):', { ...params, password: '***', apikey: '***' });
+    // SMS_INDIA_HUB_URL can point to a Cloudflare Worker relay when the server is blocked
+    const baseUrl = String(process.env.SMS_INDIA_HUB_URL || '').trim() || 'https://cloud.smsindiahub.in';
+    const url = new URL('/vendorsms/pushsms.aspx', baseUrl);
 
-    const response = await axios.get(baseUrl, { params });
+    const response = await axios.get(url.toString(), { params, timeout: 20000 });
 
-    console.log('[SMS] Response status:', response.status);
-    console.log('[SMS] Response data:', response.data);
-
-    // Check for successful response
-    // SMS India Hub can return JSON object OR string
-    let isSuccess = false;
-    const data = response.data;
-
-    if (typeof data === 'object' && data !== null) {
-      // Handle JSON response
-      if (data.ErrorCode === '000' || data.ErrorMessage === 'Done' || data.ErrorMessage === 'Success') {
-        isSuccess = true;
-      }
-    } else {
-      // Handle String response
-      const responseStr = String(data || '');
-      if (responseStr.startsWith('Success')) {
-        isSuccess = true;
-      }
+    // SMS India Hub can return HTTP 200 for refusals; only ErrorCode 000 means accepted
+    let result = response.data;
+    if (typeof result === 'string') {
+      try { result = JSON.parse(result); } catch (_) { result = null; /* plain text means an error */ }
     }
 
-    if (isSuccess) {
-      console.log(`[SMS] ✅ SMS sent successfully to ${phone}`);
-      return { success: true, data: response.data };
-    } else {
-      console.error(`[SMS] ❌ SMS Provider Error:`, JSON.stringify(response.data));
-      // Parse common string errors if it is a string
-      if (typeof data === 'string' && data.includes('Invalid Login')) {
-        console.error('[SMS] ⚠️  Authentication failed - check SMS_INDIA_HUB_USERNAME and SMS_INDIA_HUB_API_KEY');
-      }
-      return { success: false, error: response.data };
+    if (result?.ErrorCode !== '000') {
+      console.error(`[SMS] Not accepted for ${maskedPhone}: HTTP ${response.status}, code ${result?.ErrorCode || 'none'}`);
+      return { success: false, message: SMS_FAILED_MESSAGE };
     }
 
+    console.log(`[SMS] Accepted for ${maskedPhone}`);
+    return { success: true };
   } catch (error) {
-    console.error('[SMS] Network Error:', error.message);
-    if (error.response) {
-      console.error('[SMS] Error Response:', error.response.data);
-    }
-    return { success: false, error: error.message };
+    // Log only the status/code: the request URL contains the API key and OTP
+    console.error(`[SMS] Request failed for ${maskedPhone}: ${error.response?.status || error.code || error.name}`);
+    return { success: false, message: SMS_FAILED_MESSAGE };
   }
 };
 
@@ -102,16 +83,7 @@ const sendOTP = async (phone, otp) => {
   const appName = 'HOMECARE';
   const message = `Welcome to the ${appName} powered by SMSINDIAHUB. Your OTP for registration is ${otp}`;
 
-  console.log(`[SMS] Attempting to send OTP to ${phone}`);
-  console.log(`[SMS] Message: ${message}`);
-
-  const result = await sendSMS(phone, message);
-
-  if (!result.success) {
-    console.error(`[SMS] Failed to send OTP to ${phone}:`, result.error);
-  }
-
-  return result;
+  return sendSMS(phone, message);
 };
 
 module.exports = {

@@ -116,11 +116,10 @@ const storeOTP = async (phone, otpHash) => {
  * Returns: { success: true/false, message: string }
  */
 const verifyOTP = async (phone, plainOtp) => {
-  console.log(`[OTP] Verifying OTP for phone: ${phone}, OTP: ${plainOtp}`);
+  console.log(`[OTP] Verifying OTP for phone: ******${String(phone).slice(-4)}`);
 
   const redis = getRedis();
   const inputHash = hashOTP(plainOtp);
-  console.log(`[OTP] Input OTP hash: ${inputHash.substring(0, 10)}...`);
 
   // 1. Try Redis
   if (isRedisConnected() && redis) {
