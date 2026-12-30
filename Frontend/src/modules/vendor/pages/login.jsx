@@ -36,6 +36,8 @@ const VendorLogin = () => {
   // Refs for auto-focus
   const phoneInputRef = useRef(null);
   const otpInputRefs = useRef([]);
+  // Each OTP works only once, so never send a second verify while one is running or has succeeded
+  const isVerifyingRef = useRef(false);
 
   // Auto-focus logic
   useEffect(() => {
@@ -120,6 +122,8 @@ const VendorLogin = () => {
       toast.error('Please request OTP first');
       return;
     }
+    if (isVerifyingRef.current) return;
+    isVerifyingRef.current = true;
     setIsLoading(true);
     try {
       const response = await verifyLogin({
@@ -146,6 +150,7 @@ const VendorLogin = () => {
             localStorage.removeItem('vendorAccessToken');
             localStorage.removeItem('vendorRefreshToken');
             localStorage.removeItem('vendorData');
+            isVerifyingRef.current = false;
             return;
           }
 
@@ -159,10 +164,12 @@ const VendorLogin = () => {
           navigate('/vendor', { replace: true });
         }
       } else {
+        isVerifyingRef.current = false;
         setIsLoading(false);
         toast.error(response.message || 'Login failed');
       }
     } catch (error) {
+      isVerifyingRef.current = false;
       setIsLoading(false);
       const errorMessage = error.response?.data?.message || 'Verification failed. Please try again.';
       toast.error(errorMessage);
@@ -175,7 +182,7 @@ const VendorLogin = () => {
     if (otpValue.length === 6 && !isLoading && otpToken) {
       handleOtpSubmit();
     }
-  }, [otp, isLoading, otpToken]);
+  }, [otp]); // not isLoading: it would re-submit the same OTP after every response
 
 
   const brandColor = themeColors.brand?.teal || '#347989';

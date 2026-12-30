@@ -57,6 +57,8 @@ const VendorSignup = () => {
   // Refs for auto-focus
   const nameInputRef = useRef(null);
   const otpInputRefs = useRef([]);
+  // Each OTP works only once, so never submit again while one is running or has succeeded
+  const isVerifyingRef = useRef(false);
 
   // Unified Flow: Pre-fill
   useEffect(() => {
@@ -288,6 +290,8 @@ const VendorSignup = () => {
       toast.error('Please request OTP first');
       return;
     }
+    if (isVerifyingRef.current) return;
+    isVerifyingRef.current = true;
     setIsLoading(true);
     try {
       const aadharDoc = formData.documents.find(d => d.type === 'aadhar')?.url || null;
@@ -317,10 +321,12 @@ const VendorSignup = () => {
         toast.success('Registration successful! Pending admin approval.');
         navigate('/vendor/login');
       } else {
+        isVerifyingRef.current = false;
         setIsLoading(false);
         toast.error(response.message || 'Registration failed');
       }
     } catch (error) {
+      isVerifyingRef.current = false;
       setIsLoading(false);
       toast.error(error.response?.data?.message || 'Registration failed');
     }
@@ -332,7 +338,7 @@ const VendorSignup = () => {
     if (otpValue.length === 6 && !isLoading && otpToken) {
       handleOtpSubmit();
     }
-  }, [otp, isLoading, otpToken]);
+  }, [otp]); // not isLoading: it would re-submit the same OTP after every response
 
   const brandColor = themeColors.brand?.teal || '#347989';
 

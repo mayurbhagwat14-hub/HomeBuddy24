@@ -37,6 +37,8 @@ const WorkerLogin = () => {
   // Refs for auto-focus
   const phoneInputRef = useRef(null);
   const otpInputRefs = useRef([]);
+  // Each OTP works only once, so never send a second verify while one is running or has succeeded
+  const isVerifyingRef = useRef(false);
 
   // Auto-focus logic
   useEffect(() => {
@@ -120,6 +122,8 @@ const WorkerLogin = () => {
       toast.error('Please request OTP first');
       return;
     }
+    if (isVerifyingRef.current) return;
+    isVerifyingRef.current = true;
     setIsLoading(true);
     try {
       const response = await workerAuthService.verifyLogin({
@@ -146,10 +150,12 @@ const WorkerLogin = () => {
           navigate('/worker', { replace: true });
         }
       } else {
+        isVerifyingRef.current = false;
         setIsLoading(false);
         toast.error(response.message || 'Login failed');
       }
     } catch (error) {
+      isVerifyingRef.current = false;
       setIsLoading(false);
       toast.error(error.response?.data?.message || 'Verification failed');
     }

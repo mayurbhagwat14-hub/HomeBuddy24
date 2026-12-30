@@ -52,6 +52,8 @@ const WorkerSignup = () => {
   // Refs for auto-focus
   const nameInputRef = useRef(null);
   const otpInputRefs = useRef([]);
+  // Each OTP works only once, so never submit again while one is running or has succeeded
+  const isVerifyingRef = useRef(false);
 
   // Pre-fill from navigation state (Unified Flow)
   useEffect(() => {
@@ -246,6 +248,8 @@ const WorkerSignup = () => {
       toast.error('Please request OTP first');
       return;
     }
+    if (isVerifyingRef.current) return;
+    isVerifyingRef.current = true;
     setIsLoading(true);
     try {
       const aadharDoc = documentPreview.aadhar || null;
@@ -268,10 +272,12 @@ const WorkerSignup = () => {
         toast.success(`Registration successful! Welcome to ${appName}.`);
         navigate('/worker');
       } else {
+        isVerifyingRef.current = false;
         setIsLoading(false);
         toast.error(response.message || 'Registration failed');
       }
     } catch (error) {
+      isVerifyingRef.current = false;
       setIsLoading(false);
       toast.error(error.response?.data?.message || 'Registration failed');
     }

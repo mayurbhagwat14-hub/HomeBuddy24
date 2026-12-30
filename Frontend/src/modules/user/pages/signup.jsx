@@ -48,6 +48,8 @@ const Signup = () => {
   // Refs for auto-focus
   const nameInputRef = useRef(null);
   const otpInputRefs = useRef([]);
+  // Each OTP works only once, so never submit again while one is running or has succeeded
+  const isVerifyingRef = useRef(false);
 
   // Pre-fill from navigation state (Unified Flow)
   useEffect(() => {
@@ -173,6 +175,8 @@ const Signup = () => {
       toast.error('Please request OTP first');
       return;
     }
+    if (isVerifyingRef.current) return;
+    isVerifyingRef.current = true;
     setIsLoading(true);
     try {
       const response = await userAuthService.register({
@@ -200,10 +204,12 @@ const Signup = () => {
         );
         navigate('/user/home');
       } else {
+        isVerifyingRef.current = false;
         setIsLoading(false);
         toast.error(response.message || 'Registration failed');
       }
     } catch (error) {
+      isVerifyingRef.current = false;
       setIsLoading(false);
       toast.error(error.response?.data?.message || 'Registration failed. Please try again.');
     }
