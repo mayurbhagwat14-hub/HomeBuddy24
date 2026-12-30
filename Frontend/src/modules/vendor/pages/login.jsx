@@ -168,11 +168,9 @@ const VendorLogin = () => {
         setIsLoading(false);
         toast.error(response.message || 'Login failed');
       }
-    } catch (error) {
+    } catch {
       isVerifyingRef.current = false;
       setIsLoading(false);
-      const errorMessage = error.response?.data?.message || 'Verification failed. Please try again.';
-      toast.error(errorMessage);
     }
   };
 
